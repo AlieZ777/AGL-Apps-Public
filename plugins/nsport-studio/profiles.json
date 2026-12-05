@@ -1,0 +1,20 @@
+{
+  "2961": {
+    "hmi_version": "H48.6223.14",
+    "hmi_filename": "MIBHMI-STD-H48.6223.14-bin.jar",
+    "hmi_sha256": "02b0bfbc10755cd7e83b8367dccb6f62f35b49c2e5fc9f82d26fa15fc4f8b073",
+    "osgi_sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b"
+  },
+  "2995": {
+    "hmi_version": "HCN1.1.134",
+    "hmi_filename": "MIBHMI-STD-HCN1.1.134-bin.jar",
+    "hmi_sha256": "c27e37f93b9877c023487af8566e5cb33b9475835fcee6fe1b68f6c8affc7e17",
+    "osgi_sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b"
+  },
+  "3001": {
+    "hmi_version": "HCN1.1.153",
+    "hmi_filename": "MIBHMI-STD-HCN1.1.153-bin.jar",
+    "hmi_sha256": "9af3c4a335693cc7baf081dda5b938e6e5fb1dc463bb3dd1799cf2e62740819d",
+    "osgi_sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b"
+  }
+}

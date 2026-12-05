@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "id": "nsport-studio",
+  "name": "N-SPORT 电子声浪",
+  "version": "1.0.6",
+  "type": "daemon",
+  "enabled": true,
+  "autostart": false,
+  "entrypoint": "run.sh",
+  "cleanup_entrypoint": "cleanup.sh",
+  "priority": 50,
+  "after": [],
+  "requires": [],
+  "ready": {
+    "type": "file",
+    "stable_sec": 1
+  },
+  "start_timeout_sec": 15,
+  "stop_timeout_sec": 90,
+  "restart": {
+    "policy": "never",
+    "max_retries": 0
+  },
+  "supported_system_versions": [
+    "2961",
+    "2995",
+    "3001"
+  ],
+  "settings_apply": "live",
+  "settings": [
+    {
+      "key": "nativeui",
+      "path": [
+        "nativeui"
+      ],
+      "type": "boolean",
+      "label": "原生界面（关→开）",
+      "description": "驻车P挡、停止声浪后开启。",
+      "default": false
+    },
+    {
+      "key": "preset",
+      "path": [
+        "preset"
+      ],
+      "type": "select",
+      "label": "发动机音色",
+      "default": 4,
+      "options": [
+        {
+          "value": 0,
+          "label": "V6 RACE PRO"
+        },
+        {
+          "value": 1,
+          "label": "V6 DEEP"
+        },
+        {
+          "value": 2,
+          "label": "V6 BALANCED"
+        },
+        {
+          "value": 3,
+          "label": "V6 CRISP"
+        },
+        {
+          "value": 4,
+          "label": "N-IGNITION 四缸八挡"
+        }
+      ]
+    },
+    {
+      "key": "style",
+      "path": [
+        "style"
+      ],
+      "type": "select",
+      "label": "驾驶风格",
+      "default": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "舒适"
+        },
+        {
+          "value": 1,
+          "label": "运动"
+        },
+        {
+          "value": 2,
+          "label": "赛道"
+        }
+      ]
+    },
+    {
+      "key": "gain",
+      "path": [
+        "gain"
+      ],
+      "type": "integer",
+      "label": "声浪音量",
+      "default": 5,
+      "min": 1,
+      "max": 70,
+      "step": 1,
+      "description": "受音量上限约束，先从5%测试。"
+    },
+    {
+      "key": "boost",
+      "path": [
+        "boost"
+      ],
+      "type": "integer",
+      "label": "声音增益修正",
+      "default": 0,
+      "min": -50,
+      "max": 50,
+      "step": 5
+    },
+    {
+      "key": "duration",
+      "path": [
+        "duration"
+      ],
+      "type": "select",
+      "label": "播放时长",
+      "default": 180,
+      "options": [
+        {
+          "value": 90,
+          "label": "90秒"
+        },
+        {
+          "value": 180,
+          "label": "3分钟"
+        },
+        {
+          "value": 300,
+          "label": "5分钟"
+        },
+        {
+          "value": 600,
+          "label": "10分钟"
+        },
+        {
+          "value": 0,
+          "label": "手动关闭"
+        }
+      ]
+    },
+    {
+      "key": "roadtest",
+      "path": [
+        "roadtest"
+      ],
+      "type": "boolean",
+      "label": "车内实时测试（关→开）",
+      "description": "驻车确认音频，封闭场地乘员测试。",
+      "default": false
+    },
+    {
+      "key": "preview",
+      "path": [
+        "preview"
+      ],
+      "type": "boolean",
+      "label": "停车试听（关→开）",
+      "description": "驻车，断开CarPlay，确认提示音。",
+      "default": false
+    }
+  ],
+  "web_panel": {
+    "enabled": true,
+    "path": "ui/index.html"
+  },
+  "author": {
+    "name": "兔"
+  }
+}

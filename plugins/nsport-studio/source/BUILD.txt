@@ -1,0 +1,11 @@
+N-SPORT STUDIO 1.0.4 ONE TOUCH (audio unchanged from 1.0.2) source
+Build audio: cd audio && sh build.sh (Go ARM64 Linux static).
+Build native: python3 native/build.py --hmi-jar <exact H48> --osgi-jar <exact OSGi> --output <new directory>. OEM input JARs are not bundled.
+Build manager: cd manager && GO111MODULE=off CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o manager .
+Build timeout: GO111MODULE=off CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o timeout timeout.go
+Use release-1.0.4 wrappers/config/ui, put audio binary and manager at package root, generated agent/icon/classname/build.json into native/, managed-preview.sh as native/preview.sh, timeout and LICENSE in native/, regenerate SHA256SUMS for native and package root.
+Tests: audio/src go test -v (GO111MODULE=off). Six historical V8 tests require unprovided audio assets. Current offline render test Test102AllVoicesAndModes optionally writes six WAVs to NSPORT_RENDER_DIR. Native mock tests under tests/. panel-test.py uses an in-browser mocked host, change root path for reproduction. Original H48 source/JARs not included.
+
+For this release reuse the exact 1.0.2 ARM64 audio and manager binaries. New native Java classes are rebuilt. Old audio test results are historical, not re-executed for 1.0.4.
+
+1.0.4: only StudioHostPage.java changed, retaining the exact 1.0.3 audio, manager, config, web UI, and icon. Historical tests are labelled; only Java mock tests and compile/package verification rerun.

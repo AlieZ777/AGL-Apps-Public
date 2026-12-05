@@ -1,0 +1,3 @@
+N-SPORT: fresh stationary speed required
+PASS
+ok  	_/tmp/ns102/nsport-studio-0.8.1/src	1.519s

@@ -1,0 +1,28 @@
+{
+  "mode": "managed-functional-candidate-h48",
+  "profile": "H48.6223.14",
+  "namespace": "bench.hmidemo.rf516ea736031ae3a",
+  "hmi_sha256": "02b0bfbc10755cd7e83b8367dccb6f62f35b49c2e5fc9f82d26fa15fc4f8b073",
+  "osgi_sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b",
+  "sources": {
+    "DemoAgent.java": "4bc2ce7a5c926650625356f4b182d9984201c3e7328a066d7617d33ad22ebc93",
+    "DemoPage.java": "ded78da378258994f6d9ddfbde131d3c36bd6a53fb9caff3a72873f02edda708",
+    "LabelFont.java": "c0d83f53912b98c4c53c6137c5547f9ec1e5477a665bfe52184b91ce7c19a47a",
+    "Launcher.java": "c13ff5b42b61d9b0484d4b2adecaed7310ceda596ee796b5aec25c3047a4bdae",
+    "MenuModule.java": "97f1e6f2bfe45d2ac13eac4be7765d734aefd0f2f445106602f7838b8e4180b2",
+    "PanelState.java": "644dec6acb61d3dd46d3672c986b3d670fbb8285d0ad3135c4a10d7311ee3eac",
+    "StageViewport.java": "ecc8ef685e047f0993f57c5fb5e4ba55d4d6ebf64f81af37f29a92f46568fea7",
+    "StudioClient.java": "77e025b3fe581833382d7fe9a5f4d83d0c37353cb3d908e8b2c80483fd261d59",
+    "StudioHostPage.java": "2b6f82e85ee3c17a5b6847d0f19b90dca62057703797e4ace8f34215895d074b"
+  },
+  "files": {
+    "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "hmi/agent.jar": "cbaea8efdfa92f9254f0d9480e9e465b9542b9e63337f95da3e96214d215aee9",
+    "hmi/demo-icon.png": "500507768967d61b77729e54d9570c0a13d70a005c8694dfbff087b4ebf8cd9a",
+    "launcher.classname": "4b9ad8488b843f634b24f9d6e4dd76af07bacf73f8c9162870f762fd5812c83c",
+    "preview.sh": "30267c5a57c0ed2d00fb969da915e808342923a79771bf238ae5dc535514a2e0",
+    "timeout": "098ac99fbc17f4ffe05f9371d73d3a65a4c8773eed1e2f99b58617295e17db01"
+  },
+  "native_pixels_verified": false,
+  "real_vehicle_verified": false
+}

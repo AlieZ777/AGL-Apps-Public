@@ -1,0 +1,42 @@
+PASS: status: parked zero speed is valid, Chinese decoded
+PASS: preset PATCH + readback
+PASS: style/gain/boost/duration: saved
+PASS: road request explicitly submitted
+PASS: old playback flag requires stop before restart
+PASS: stop clears both playback flags
+PASS: parked preview request
+PASS: moving start rejected
+PASS: moving setting rejected
+PASS: rejected operations do not write
+PASS: stop remains available when moving
+PASS: stale sample rejected
+PASS: invalid sample rejected
+PASS: busy PCM rejected
+PASS: active session rejected
+PASS: saved excessive gain blocks native start
+PASS: candidate gain cap rejected
+PASS: revision conflict returned without retry
+PASS: duplicate JSON key rejected
+PASS: JSON round trip
+PASS: draft changes only two keys
+PASS: transactional save single patch and readback
+PASS: stale draft rejected
+PASS: external revision invalidates dirty draft
+PASS: reload resets draft
+PASS: playing save rejected
+PASS: pending road request save rejected
+PASS: draft cannot write playback flags
+PASS: moving save rejected
+PASS: original gain range preserved in saved configuration
+PASS: candidate native start retains 35% limit
+PASS fresh zero speed and stopped
+PASS movement
+PASS stale
+PASS invalid
+PASS audio playing
+PASS road active
+PASS road requested
+PASS preview requested
+PASS missing rpm
+PASS backend offline
+TOTAL 10

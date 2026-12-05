@@ -1,0 +1,24 @@
+# Only reviewed source and metadata are published.
+/*
+!/.gitignore
+!/.github/
+!/README.md
+!/LICENSE
+!/THIRD_PARTY_NOTICES.txt
+!/docs/
+!/attach/
+!/source/
+__pycache__/
+*.py[cod]
+*.class
+*.jar
+*.img
+*.ext4*
+*.sparse*
+*.bin
+*.zip
+*.tar.gz
+*.token
+*.local.json
+
+# Firmware build inputs are supplied externally; keep local test copies private.

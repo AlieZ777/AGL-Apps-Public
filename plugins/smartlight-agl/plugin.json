@@ -1,0 +1,23 @@
+{
+  "manifestVersion": 2,
+  "apiVersion": 2,
+  "id": "smartlight-agl",
+  "version": "0.5.5",
+  "type": "bettermeb",
+  "author": {
+    "name": "白月秋见心",
+    "url": "https://github.com/NullYing"
+  },
+  "sponsor": {
+    "developer": "白月秋见心",
+    "qr_code_url": "https://static.liankenet.com/tmp/NULL.JPG",
+    "url": "https://ifdian.net/a/NULLYing"
+  },
+  "supportedSystemVersions": [
+    "2995",
+    "3001"
+  ],
+  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/smartlight-agl-0.5.5.tar.gz?ref=7a35fb3df35b405c9a87e6375a77d9e74a1dce2f",
+  "sha256": "c77ec4eb162d10bdef666138ba0d112bbd6d7f0434906113189b4745c2c2cf0e",
+  "releaseAssetId": 836491789
+}

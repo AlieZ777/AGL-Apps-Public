@@ -1,0 +1,73 @@
+=== RUN   TestRoadSavedAndMovingStartRejected
+--- PASS: TestRoadSavedAndMovingStartRejected (0.00s)
+=== RUN   TestRoadPCMRealtimeTuneStop
+--- PASS: TestRoadPCMRealtimeTuneStop (0.02s)
+=== RUN   TestRoadPCMStaleStops
+--- PASS: TestRoadPCMStaleStops (0.00s)
+=== RUN   TestRoadAndPreviewGainCaps
+--- PASS: TestRoadAndPreviewGainCaps (0.04s)
+=== RUN   Test070MigrationAndRange
+--- PASS: Test070MigrationAndRange (0.00s)
+=== RUN   Test070RegenThresholds
+--- PASS: Test070RegenThresholds (0.00s)
+=== RUN   Test070ShiftAndEnvelope
+--- PASS: Test070ShiftAndEnvelope (0.00s)
+=== RUN   Test070GainCeiling
+--- PASS: Test070GainCeiling (0.16s)
+=== RUN   Test080SmartShift
+--- PASS: Test080SmartShift (0.00s)
+=== RUN   Test080SmartRegen
+--- PASS: Test080SmartRegen (0.00s)
+=== RUN   Test080GainAndDuration
+--- PASS: Test080GainAndDuration (0.00s)
+=== RUN   Test081LifecycleAudio
+    studio_081_test.go:94: stock startup/idle RMS ratio 1.71; tail 1.50s, final sample zero
+    studio_081_test.go:94: deep startup/idle RMS ratio 1.68; tail 1.50s, final sample zero
+    studio_081_test.go:94: balanced startup/idle RMS ratio 1.70; tail 1.50s, final sample zero
+    studio_081_test.go:94: crisp startup/idle RMS ratio 1.70; tail 1.50s, final sample zero
+    studio_081_test.go:94: n-ignition startup/idle RMS ratio 1.70; tail 1.50s, final sample zero
+--- PASS: Test081LifecycleAudio (1.09s)
+=== RUN   Test081ParkedOffTail
+--- PASS: Test081ParkedOffTail (0.08s)
+=== RUN   Test081TailMovementCancels
+--- PASS: Test081TailMovementCancels (0.00s)
+=== RUN   Test081HardStopNoTail
+--- PASS: Test081HardStopNoTail (0.00s)
+=== RUN   Test102AllVoicesAndModes
+    studio_102_test.go:97: stock / 0: peak virtual rpm 1387 / 1400; startup 2.00s; tail 0.80s; max adjacent delta 2334
+    studio_102_test.go:97: stock / 1: peak virtual rpm 2388 / 2400; startup 3.00s; tail 1.50s; max adjacent delta 1788
+    studio_102_test.go:97: stock / 2: peak virtual rpm 3188 / 3200; startup 3.50s; tail 2.00s; max adjacent delta 3783
+    studio_102_test.go:97: deep / 0: peak virtual rpm 1387 / 1400; startup 2.00s; tail 0.80s; max adjacent delta 1009
+    studio_102_test.go:97: deep / 1: peak virtual rpm 2388 / 2400; startup 3.00s; tail 1.50s; max adjacent delta 939
+    studio_102_test.go:97: deep / 2: peak virtual rpm 3188 / 3200; startup 3.50s; tail 2.00s; max adjacent delta 2473
+    studio_102_test.go:97: balanced / 0: peak virtual rpm 1387 / 1400; startup 2.00s; tail 0.80s; max adjacent delta 2522
+    studio_102_test.go:97: balanced / 1: peak virtual rpm 2388 / 2400; startup 3.00s; tail 1.50s; max adjacent delta 1780
+    studio_102_test.go:97: balanced / 2: peak virtual rpm 3188 / 3200; startup 3.50s; tail 2.00s; max adjacent delta 2152
+    studio_102_test.go:97: crisp / 0: peak virtual rpm 1387 / 1400; startup 2.00s; tail 0.80s; max adjacent delta 3558
+    studio_102_test.go:97: crisp / 1: peak virtual rpm 2388 / 2400; startup 3.00s; tail 1.50s; max adjacent delta 1545
+    studio_102_test.go:97: crisp / 2: peak virtual rpm 3188 / 3200; startup 3.50s; tail 2.00s; max adjacent delta 1625
+    studio_102_test.go:97: n-ignition / 0: peak virtual rpm 2177 / 2200; startup 2.00s; tail 0.80s; max adjacent delta 1873
+    studio_102_test.go:97: n-ignition / 1: peak virtual rpm 3481 / 3500; startup 3.00s; tail 1.50s; max adjacent delta 3256
+    studio_102_test.go:97: n-ignition / 2: peak virtual rpm 4482 / 4500; startup 3.50s; tail 2.00s; max adjacent delta 2508
+--- PASS: Test102AllVoicesAndModes (3.47s)
+=== RUN   Test102IgnitionConfig
+--- PASS: Test102IgnitionConfig (0.00s)
+=== RUN   Test102PreviewTelemetrySafety
+--- PASS: Test102PreviewTelemetrySafety (0.00s)
+=== RUN   Test102MotionEndsIgnition
+--- PASS: Test102MotionEndsIgnition (0.00s)
+=== RUN   Test102AllProfilesWithinBounds
+--- PASS: Test102AllProfilesWithinBounds (0.00s)
+=== RUN   Test102PhysicalSpeedNotStaleSynthSpeed
+--- PASS: Test102PhysicalSpeedNotStaleSynthSpeed (0.00s)
+=== RUN   TestStudioSettings
+N-SPORT: fresh stationary speed required
+--- PASS: TestStudioSettings (0.00s)
+=== RUN   TestStudioStationary
+--- PASS: TestStudioStationary (0.00s)
+=== RUN   TestStudioWeb
+--- PASS: TestStudioWeb (0.00s)
+=== RUN   TestStudioLiveKeyCompatibility
+--- PASS: TestStudioLiveKeyCompatibility (0.00s)
+PASS
+ok  	_/tmp/ns102/nsport-studio-0.8.1/src	4.883s

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "smartlight-agl",
+  "name": "SmartLight",
+  "author": {
+    "name": "白月秋见心",
+    "url": "https://github.com/NullYing"
+  },
+  "sponsor": {
+    "developer": "白月秋见心",
+    "qr_code_url": "https://static.liankenet.com/tmp/NULL.JPG",
+    "url": "https://ifdian.net/a/NULLYing"
+  },
+  "version": "0.5.5",
+  "supported_system_versions": [
+    "2995",
+    "3001"
+  ],
+  "type": "daemon",
+  "enabled": true,
+  "entrypoint": "run.sh",
+  "cleanup_entrypoint": "cleanup.sh",
+  "stop_timeout_sec": 60,
+  "restart": {
+    "policy": "never"
+  }
+}

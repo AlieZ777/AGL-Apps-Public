@@ -1,0 +1,1 @@
+Exact H48 and OSGi hash checks passed; javac --release 8 passed; 46 class files, major 52. No native display runtime tested.

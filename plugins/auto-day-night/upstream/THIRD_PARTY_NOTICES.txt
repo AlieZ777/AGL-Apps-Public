@@ -1,0 +1,25 @@
+ICAS3 AGL Day/Night
+
+Authored code uses the Go standard library and JDK facilities. The offline
+builder uses the JDK 17 internal ASM API through explicit --add-exports flags.
+The small Java menu adapter links to vendor interfaces provided locally by the
+user. The versioned JAR inputs are stored under source/<version> with a SHA-256 manifest.
+These vendor materials retain their original rights and are not covered by MIT.
+
+Go builds the one-shot Attach executable. Python orchestrates the single build
+pipeline; JDK compiles the adapter once and transforms selected class files.
+The runtime theme controller uses the factory ASL and UI dispatchers. The source
+hook retransforms the pinned system target in memory, and removal restores its
+original definition. Theme decisions use the factory sensor and saved mode.
+
+The bundled source/<version> JARs and modified classes embedded in build artifacts
+are vendor-derived materials. Shared caches, vehicle data and credentials are
+not included.
+The MIT license applies to authored code, not to vendor binaries or resources.
+GitHub build artifacts retain the rights and restrictions of their vendor inputs.
+
+AGL-Apps-Public release builds use ProGuard 7.10.0 as a build-only tool, with pinned
+Maven dependencies and SHA-256 values in tools/protection-tools.json. No ProGuard
+tool binaries or recovery mappings are included in the plugin runtime package.
+The protection policy and artifact checks are adapted from BetterMEB commit
+c70089da86da62f48cc4e41c220d4832b0bfced2, by the same repository owner.

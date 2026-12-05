@@ -1,0 +1,13 @@
+PASS manifest unchanged except version, plugin ID nsport-studio
+PASS byte-identical nsport-studio
+PASS byte-identical manager
+PASS byte-identical config.json
+PASS byte-identical ui/index.html
+PASS byte-identical native/hmi/demo-icon.png
+PASS byte-identical native/preview.sh
+PASS byte-identical native/timeout
+PASS byte-identical run.sh
+PASS byte-identical cleanup.sh
+PASS byte-identical native-control.sh
+PASS archived SHA256SUMS
+PASS archived native SHA256SUMS

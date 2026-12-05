@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "auto-day-night",
+  "name": "日夜自动模式",
+  "author": {
+    "name": "来日方长"
+  },
+  "sponsor": {
+    "qr_code_url": "https://static.liankenet.com/tmp/laiqu.jpg"
+  },
+  "version": "0.2.6",
+  "supported_system_versions": [
+    "2995",
+    "3001"
+  ],
+  "type": "daemon",
+  "enabled": true,
+  "autostart": false,
+  "entrypoint": "run.sh",
+  "cleanup_entrypoint": "cleanup.sh",
+  "priority": 30,
+  "ready": {
+    "type": "file",
+    "stable_sec": 1
+  },
+  "restart": {
+    "policy": "never",
+    "max_retries": 0,
+    "backoff_sec": []
+  },
+  "start_timeout_sec": 90,
+  "stop_timeout_sec": 160
+}

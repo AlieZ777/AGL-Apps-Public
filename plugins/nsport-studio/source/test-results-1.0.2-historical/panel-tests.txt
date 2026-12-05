@@ -1,0 +1,7 @@
+PASS no automatic start on initial load
+PASS old config defaults
+PASS five ignition controls saved; unrelated field retained
+PASS ignition readback
+PASS one-click request and mode exclusivity (mock only)
+PASS ignition settings locked while requested
+PASS stop request and no browser script errors

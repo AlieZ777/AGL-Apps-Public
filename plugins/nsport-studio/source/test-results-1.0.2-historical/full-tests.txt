@@ -1,0 +1,254 @@
+=== RUN   TestDeepFirstGear
+--- PASS: TestDeepFirstGear (0.00s)
+=== RUN   TestDeepPopContrast
+    deep_test.go:55: pulse 0.00s peak 0.349 vs coast 0.104
+    deep_test.go:55: pulse 0.13s peak 0.349 vs coast 0.104
+    deep_test.go:55: pulse 0.28s peak 0.348 vs coast 0.104
+    deep_test.go:55: pulse 0.39s peak 0.349 vs coast 0.104
+--- PASS: TestDeepPopContrast (0.08s)
+=== RUN   TestDrivelineEightSpeed
+    driveline_test.go:47: 8-speed: peak 6990 RPM, reached gear 8, no skipped gears
+--- PASS: TestDrivelineEightSpeed (0.00s)
+=== RUN   TestDrivelineSixSpeedUnchanged
+    driveline_test.go:66: 6-speed: peak 3665 RPM, reached gear 6
+--- PASS: TestDrivelineSixSpeedUnchanged (0.00s)
+=== RUN   TestTimbreSelectsDriveline
+--- PASS: TestTimbreSelectsDriveline (0.00s)
+=== RUN   TestSpeedSchema
+--- PASS: TestSpeedSchema (0.00s)
+=== RUN   TestDualModel
+--- PASS: TestDualModel (0.00s)
+=== RUN   TestDualAudio
+    dual_test.go:72: open ../sounds/v8_800.wav: no such file or directory
+--- FAIL: TestDualAudio (0.00s)
+=== RUN   TestFreshPCM
+    live_test.go:19: open ../sounds/v8_800.wav: no such file or directory
+--- FAIL: TestFreshPCM (0.00s)
+=== RUN   TestTimedStream
+    live_test.go:37: open ../sounds/v8_800.wav: no such file or directory
+--- FAIL: TestTimedStream (0.00s)
+=== RUN   TestShortWrite
+    live_test.go:58: open ../sounds/v8_800.wav: no such file or directory
+--- FAIL: TestShortWrite (0.00s)
+=== RUN   TestParse
+--- PASS: TestParse (0.00s)
+=== RUN   TestEngine
+    main_test.go:26: open ../sounds/v8_800.wav: no such file or directory
+--- FAIL: TestEngine (0.00s)
+=== RUN   TestProDemo
+    pro_test.go:27: 30s preview, peak 0.34962 RMS 0.22560
+--- PASS: TestProDemo (0.86s)
+=== RUN   TestProLayers
+--- PASS: TestProLayers (0.03s)
+=== RUN   TestRaceSequentialDownshift
+    race_test.go:43: down 6 -> 5 at 115.0 km/h, -8.79 m/s2
+    race_test.go:43: down 5 -> 4 at 90.0 km/h, -9.24 m/s2
+    race_test.go:43: down 4 -> 3 at 65.0 km/h, -9.26 m/s2
+    race_test.go:43: down 3 -> 2 at 40.0 km/h, -9.26 m/s2
+    race_test.go:43: down 2 -> 1 at 20.0 km/h, -9.26 m/s2
+--- PASS: TestRaceSequentialDownshift (0.00s)
+=== RUN   TestRaceLongBurst
+    race_test.go:91: 100 distinct long bursts, max PCM 0.3496; cancellation verified
+--- PASS: TestRaceLongBurst (0.08s)
+=== RUN   TestRC3Gain
+    rc3_test.go:29: open ../sounds/v8_800.wav: no such file or directory
+--- FAIL: TestRC3Gain (0.00s)
+=== RUN   TestRC43
+    rc43_test.go:15: RMS .25=2416.4 .35=3383.1 ratio=1.400
+    rc43_test.go:21: 50ms RPM response: 1817.5
+--- PASS: TestRC43 (0.31s)
+=== RUN   TestDieselModel
+    rc4_test.go:60: idle 650 RPM, 30km/h/24kW 1425 RPM, 80km/h/coast 1450 RPM
+--- PASS: TestDieselModel (0.00s)
+=== RUN   TestDieselPCM
+    rc4_test.go:85: demo duration 12 s; RMS ratio 5.003
+--- PASS: TestDieselPCM (0.27s)
+=== RUN   TestDualFastPolling
+    rc4_test.go:142: mock HTTP: speed 5, power 5 samples at configured target
+--- PASS: TestDualFastPolling (0.60s)
+=== RUN   TestObservedVehicle
+--- PASS: TestObservedVehicle (0.00s)
+=== RUN   TestCoast
+--- PASS: TestCoast (0.00s)
+=== RUN   TestRumbleVariation
+    rumble_test.go:32: 100 distinct normal pulse clusters; counts map[4:true 5:true 6:true 7:true 8:true]
+--- PASS: TestRumbleVariation (0.00s)
+=== RUN   TestRumbleMuteAndCancel
+--- PASS: TestRumbleMuteAndCancel (0.00s)
+=== RUN   TestSpeedOnlyModel
+    speedonly_test.go:24: 0 650 0.21
+    speedonly_test.go:24: 1 672 0.21199999999999997
+    speedonly_test.go:24: 5 760 0.21999999999999997
+    speedonly_test.go:24: 20 1090 0.25
+    speedonly_test.go:24: 50 1750 0.30999999999999994
+    speedonly_test.go:24: 80 2200 0.35
+    speedonly_test.go:24: 120 2200 0.35
+--- PASS: TestSpeedOnlyModel (0.00s)
+=== RUN   TestSpeedOnlyMonitor
+SPEED ONLY: DisplaySpeed 29721; no TripComputer requests; log: /tmp/TestSpeedOnlyMonitor229717817/001/speed.jsonl
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+speed=20.00 km/h rpm=1090 gain=0.250 valid=true
+    speedonly_test.go:71: 34 GET speed only; 34 valid log rows
+--- PASS: TestSpeedOnlyMonitor (5.00s)
+=== RUN   TestSportModel
+    sport_test.go:57: 3 upshifts, 3 downshifts, 1 coast backfire; identical speed model with missing power
+--- PASS: TestSportModel (0.00s)
+=== RUN   TestSportStale
+--- PASS: TestSportStale (0.00s)
+=== RUN   TestSportPCM
+    sport_test.go:98: peak 0.3496, RMS 0.2312, 16 seconds PCM
+--- PASS: TestSportPCM (0.47s)
+=== RUN   TestParkedTuneAndMovement
+N-SPORT parked PCM: samples=396900 peak=0.09189 rms=0.04648 (not measured loudness)
+--- PASS: TestParkedTuneAndMovement (0.10s)
+=== RUN   TestParkedCancelAndStale
+=== RUN   TestParkedCancelAndStale/stale
+N-SPORT parked PCM: samples=4410 peak=0.00031 rms=0.00012 (not measured loudness)
+=== RUN   TestParkedCancelAndStale/cancel
+N-SPORT parked PCM: samples=4410 peak=0.00031 rms=0.00012 (not measured loudness)
+=== RUN   TestParkedCancelAndStale/config
+N-SPORT parked PCM: samples=4410 peak=0.00031 rms=0.00012 (not measured loudness)
+--- PASS: TestParkedCancelAndStale (0.00s)
+    --- PASS: TestParkedCancelAndStale/stale (0.00s)
+    --- PASS: TestParkedCancelAndStale/cancel (0.00s)
+    --- PASS: TestParkedCancelAndStale/config (0.00s)
+=== RUN   TestAudioDiagnosticsReadOnly
+--- PASS: TestAudioDiagnosticsReadOnly (0.00s)
+=== RUN   TestAudioStatusAuth
+--- PASS: TestAudioStatusAuth (0.00s)
+=== RUN   TestRoadSavedAndMovingStartRejected
+--- PASS: TestRoadSavedAndMovingStartRejected (0.00s)
+=== RUN   TestRoadPCMRealtimeTuneStop
+--- PASS: TestRoadPCMRealtimeTuneStop (0.03s)
+=== RUN   TestRoadPCMStaleStops
+--- PASS: TestRoadPCMStaleStops (0.00s)
+=== RUN   TestRoadAndPreviewGainCaps
+--- PASS: TestRoadAndPreviewGainCaps (0.05s)
+=== RUN   Test070MigrationAndRange
+--- PASS: Test070MigrationAndRange (0.00s)
+=== RUN   Test070RegenThresholds
+--- PASS: Test070RegenThresholds (0.00s)
+=== RUN   Test070ShiftAndEnvelope
+--- PASS: Test070ShiftAndEnvelope (0.00s)
+=== RUN   Test070GainCeiling
+--- PASS: Test070GainCeiling (0.13s)
+=== RUN   Test080SmartShift
+--- PASS: Test080SmartShift (0.00s)
+=== RUN   Test080SmartRegen
+--- PASS: Test080SmartRegen (0.00s)
+=== RUN   Test080GainAndDuration
+--- PASS: Test080GainAndDuration (0.00s)
+=== RUN   Test081LifecycleAudio
+    studio_081_test.go:94: stock startup/idle RMS ratio 1.72; tail 1.50s, final sample zero
+    studio_081_test.go:94: deep startup/idle RMS ratio 1.66; tail 1.50s, final sample zero
+    studio_081_test.go:94: balanced startup/idle RMS ratio 1.70; tail 1.50s, final sample zero
+    studio_081_test.go:94: crisp startup/idle RMS ratio 1.72; tail 1.50s, final sample zero
+    studio_081_test.go:94: n-ignition startup/idle RMS ratio 1.72; tail 1.50s, final sample zero
+--- PASS: Test081LifecycleAudio (1.12s)
+=== RUN   Test081ParkedOffTail
+--- PASS: Test081ParkedOffTail (0.11s)
+=== RUN   Test081TailMovementCancels
+--- PASS: Test081TailMovementCancels (0.00s)
+=== RUN   Test081HardStopNoTail
+--- PASS: Test081HardStopNoTail (0.00s)
+=== RUN   Test102AllVoicesAndModes
+    studio_102_test.go:97: stock / 0: peak virtual rpm 1387 / 1400; startup 2.00s; tail 0.80s; max adjacent delta 2249
+    studio_102_test.go:97: stock / 1: peak virtual rpm 2388 / 2400; startup 3.00s; tail 1.50s; max adjacent delta 1808
+    studio_102_test.go:97: stock / 2: peak virtual rpm 3188 / 3200; startup 3.50s; tail 2.00s; max adjacent delta 3941
+    studio_102_test.go:97: deep / 0: peak virtual rpm 1387 / 1400; startup 2.00s; tail 0.80s; max adjacent delta 938
+    studio_102_test.go:97: deep / 1: peak virtual rpm 2388 / 2400; startup 3.00s; tail 1.50s; max adjacent delta 982
+    studio_102_test.go:97: deep / 2: peak virtual rpm 3188 / 3200; startup 3.50s; tail 2.00s; max adjacent delta 2552
+    studio_102_test.go:97: balanced / 0: peak virtual rpm 1387 / 1400; startup 2.00s; tail 0.80s; max adjacent delta 2821
+    studio_102_test.go:97: balanced / 1: peak virtual rpm 2388 / 2400; startup 3.00s; tail 1.50s; max adjacent delta 1843
+    studio_102_test.go:97: balanced / 2: peak virtual rpm 3188 / 3200; startup 3.50s; tail 2.00s; max adjacent delta 2114
+    studio_102_test.go:97: crisp / 0: peak virtual rpm 1387 / 1400; startup 2.00s; tail 0.80s; max adjacent delta 3733
+    studio_102_test.go:97: crisp / 1: peak virtual rpm 2388 / 2400; startup 3.00s; tail 1.50s; max adjacent delta 1836
+    studio_102_test.go:97: crisp / 2: peak virtual rpm 3188 / 3200; startup 3.50s; tail 2.00s; max adjacent delta 1615
+    studio_102_test.go:97: n-ignition / 0: peak virtual rpm 2177 / 2200; startup 2.00s; tail 0.80s; max adjacent delta 1703
+    studio_102_test.go:97: n-ignition / 1: peak virtual rpm 3481 / 3500; startup 3.00s; tail 1.50s; max adjacent delta 3717
+    studio_102_test.go:97: n-ignition / 2: peak virtual rpm 4482 / 4500; startup 3.50s; tail 2.00s; max adjacent delta 2708
+--- PASS: Test102AllVoicesAndModes (3.61s)
+=== RUN   Test102IgnitionConfig
+--- PASS: Test102IgnitionConfig (0.00s)
+=== RUN   Test102PreviewTelemetrySafety
+--- PASS: Test102PreviewTelemetrySafety (0.00s)
+=== RUN   Test102MotionEndsIgnition
+--- PASS: Test102MotionEndsIgnition (0.00s)
+=== RUN   Test102AllProfilesWithinBounds
+--- PASS: Test102AllProfilesWithinBounds (0.00s)
+=== RUN   Test102PhysicalSpeedNotStaleSynthSpeed
+--- PASS: Test102PhysicalSpeedNotStaleSynthSpeed (0.00s)
+=== RUN   TestLiveSynthTelemetryTuning
+--- PASS: TestLiveSynthTelemetryTuning (0.13s)
+=== RUN   TestExternalModeRemoved
+--- PASS: TestExternalModeRemoved (0.00s)
+=== RUN   TestStudioSettings
+N-SPORT: fresh stationary speed required
+--- PASS: TestStudioSettings (0.00s)
+=== RUN   TestStudioStationary
+--- PASS: TestStudioStationary (0.00s)
+=== RUN   TestStudioWeb
+--- PASS: TestStudioWeb (0.00s)
+=== RUN   TestStudioLiveKeyCompatibility
+--- PASS: TestStudioLiveKeyCompatibility (0.00s)
+=== RUN   TestTimbreUnknownFallsBackToStock
+--- PASS: TestTimbreUnknownFallsBackToStock (0.00s)
+=== RUN   TestTimbreIsDeterministic
+--- PASS: TestTimbreIsDeterministic (2.08s)
+=== RUN   TestTimbrePopLevel
+    timbre_test.go:119: stock     bed 0.108 pop 0.350  -> +10.2 dB over the bed
+    timbre_test.go:119: deep      bed 0.109 pop 0.214  -> +5.9 dB over the bed
+    timbre_test.go:119: balanced  bed 0.107 pop 0.230  -> +6.7 dB over the bed
+    timbre_test.go:119: crisp     bed 0.106 pop 0.243  -> +7.2 dB over the bed
+    timbre_test.go:119: n-ignition bed 0.107 pop 0.281  -> +8.4 dB over the bed
+--- PASS: TestTimbrePopLevel (0.40s)
+=== RUN   TestTimbreLadder
+    timbre_test.go:158: deep      brightness 0.00132  rms 0.1931  peak 0.3496
+    timbre_test.go:158: stock     brightness 0.00218  rms 0.2253  peak 0.3496
+    timbre_test.go:158: balanced  brightness 0.00235  rms 0.1795  peak 0.3496
+    timbre_test.go:158: crisp     brightness 0.00407  rms 0.1613  peak 0.3496
+--- PASS: TestTimbreLadder (2.74s)
+=== RUN   TestTuningDefaultsAndLegacy
+--- PASS: TestTuningDefaultsAndLegacy (0.14s)
+=== RUN   TestTuningChangesBoundedPCM
+--- PASS: TestTuningChangesBoundedPCM (0.12s)
+=== RUN   TestTuningWebRequest
+--- PASS: TestTuningWebRequest (0.00s)
+=== RUN   TestV6
+    v6_test.go:46: V6 firing order, gain, 50ms blocks, mute verified
+--- PASS: TestV6 (0.07s)
+FAIL
+exit status 1
+FAIL	_/tmp/ns102/nsport-studio-0.8.1/src	18.563s

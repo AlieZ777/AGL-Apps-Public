@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 2,
+  "apiVersion": 2,
+  "id": "auto-day-night",
+  "version": "0.2.6",
+  "type": "bettermeb",
+  "author": {
+    "name": "来日方长"
+  },
+  "sponsor": {
+    "qr_code_url": "https://static.liankenet.com/tmp/laiqu.jpg"
+  },
+  "supportedSystemVersions": [
+    "2995",
+    "3001"
+  ],
+  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/auto-day-night-0.2.6.tar.gz?ref=7a35fb3df35b405c9a87e6375a77d9e74a1dce2f",
+  "sha256": "e32e980b68ee3e1601691b49eb2181e7584c0faaa2d1db1321f580de78a9dd84",
+  "releaseAssetId": 836491561
+}

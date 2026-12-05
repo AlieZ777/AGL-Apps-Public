@@ -1,0 +1,18 @@
+{
+  "manifestVersion": 2,
+  "apiVersion": 2,
+  "id": "nsport-studio",
+  "version": "1.0.6",
+  "type": "bettermeb",
+  "supportedSystemVersions": [
+    "2961",
+    "2995",
+    "3001"
+  ],
+  "author": {
+    "name": "兔"
+  },
+  "sha256": "6e1cbfe263412af674077edf2cb96d11e35b2aaddb8ef365a60e056008faf7bd",
+  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/nsport-studio-1.0.6.tar.gz?ref=7a35fb3df35b405c9a87e6375a77d9e74a1dce2f",
+  "releaseAssetId": 834954024
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "apply": true,
+  "options": {
+    "base": "http://[fd53:7cb8:383:3::73]:49520/smartlight/",
+    "nav-registry": "http://[::1]:80",
+    "interval": 2,
+    "hold": 3,
+    "max-duration": 15,
+    "adaptive-follow": true
+  }
+}

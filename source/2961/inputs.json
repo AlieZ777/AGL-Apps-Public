@@ -1,0 +1,15 @@
+{
+  "firmware_version": "2961",
+  "hmi_version": "H48.6223.14",
+  "provenance": "HMI and OSGi supplied together by the user for N-SPORT source builds; both confirmed as SW2961 inputs. Stored as Git LFS inputs in this repository. Never included in plugin release archives.",
+  "files": {
+    "hmi_jar": {
+      "path": "MIBHMI-STD-H48.6223.14-bin.jar",
+      "sha256": "02b0bfbc10755cd7e83b8367dccb6f62f35b49c2e5fc9f82d26fa15fc4f8b073"
+    },
+    "osgi_jar": {
+      "path": "osgi.jar",
+      "sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b"
+    }
+  }
+}
