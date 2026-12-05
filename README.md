@@ -29,6 +29,8 @@ https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/releases/latest
 
 ## 开发与发布
 
+完整开发约定见 [开发文档](docs/README.md)及[插件开发规则](docs/PLUGIN-DEVELOPMENT.md)，包含受管生命周期、原生 HMI 页面、固件适配、测试与发布要求。
+
 发布入口是七列 [catalog.tsv](catalog.tsv) 和 `plugins/<id>/plugin.json`。插件保留源码、作者信息及各自许可证。[自动构建流程](.github/workflows/auto-day-night.yml)执行目录与发布工具检查、Go race/vet、Java/Python 回归及 N-SPORT Web 测试，生成 Linux ARM64 安装包。`main` 上的发布会同步生成 V2 目录 Release。
 
 后续发布新插件版本时，提升相应运行清单的版本：
