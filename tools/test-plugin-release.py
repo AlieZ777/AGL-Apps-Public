@@ -232,6 +232,59 @@ class NSportStudioReleaseTest(unittest.TestCase):
             self.assertEqual(prepared.with_name(prepared.name + ".sha256").read_bytes(), release.checksum(digest, prepared.name))
 
 
+class CarLifeReleaseTest(unittest.TestCase):
+    def test_new_version_uses_hosted_firmware_build_and_validates_the_package(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / "plugins/carlife-fullscreen"
+            directory.mkdir(parents=True)
+            row = ["carlife-fullscreen", "CarLife 全屏", "界面增强", "0.1.0", "box", "投屏全屏", "支持2995"]
+            manifest = {"id": row[0], "version": "0.1.1", "supported_system_versions": ["2995"]}
+            descriptor = {"id": row[0], "version": "0.1.0", "type": "bettermeb", "supportedSystemVersions": ["2995"]}
+            (directory / "manifest.json").write_text(json.dumps(manifest))
+            (directory / "plugin.json").write_text(json.dumps(descriptor))
+            (root / "catalog.tsv").write_text("hmi-plugin-catalog-v1\n" + "\t".join(row) + "\n")
+            with patch.object(release, "ROOT", root):
+                _, packages = release.catalog()
+            package = packages[0]
+            inputs, jdk = root / "inputs", root / "jdk"
+            inputs.mkdir()
+            jdk.mkdir()
+            with patch.dict(os.environ, {"AGL_FIRMWARE_ROOT": str(inputs), "JAVA_HOME": str(jdk)}), \
+                    patch.object(release, "run") as run:
+                archive = release.build(package, root / "output")
+            commands = [call.args for call in run.call_args_list]
+            self.assertIn("unittest", commands[0])
+            self.assertEqual(commands[1][:2], ("sh", "-n"))
+            self.assertEqual(commands[2][1], directory / "build.py")
+            self.assertEqual(commands[2][commands[2].index("--inputs") + 1], inputs.resolve())
+            self.assertEqual(commands[2][commands[2].index("--jdk") + 1], jdk.resolve())
+            self.assertEqual(commands[3][2:], (directory / "verify_package.py", archive))
+            self.assertEqual(archive.name, "carlife-fullscreen-0.1.1.tar.gz")
+            self.assertIn(package.id, release.HOSTED_FIRMWARE_PLUGINS)
+            self.assertNotIn(package.id, release.SELF_HOSTED_PLUGINS)
+            with patch.object(release, "catalog", return_value=([row], [package])), \
+                    patch.object(release, "git_has", return_value=False):
+                self.assertTrue(release.needs_hosted_firmware())
+            archive = root / archive.name
+            with tarfile.open(archive, "w:gz") as tar:
+                raw = json.dumps(manifest).encode()
+                member = tarfile.TarInfo("manifest.json")
+                member.size = len(raw)
+                tar.addfile(member, io.BytesIO(raw))
+            with patch.object(release, "releases", return_value={}), \
+                    patch.object(release, "catalog", return_value=([row], [package])), \
+                    patch.object(release, "git_has", return_value=False), \
+                    patch.object(release, "build", return_value=archive) as build, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                release.prepare("test/fixture", root / "artifacts", "hosted")
+            build.assert_called_once_with(package, unittest.mock.ANY)
+            prepared = root / "artifacts" / archive.name
+            self.assertEqual(prepared.read_bytes(), archive.read_bytes())
+            self.assertEqual(prepared.with_name(prepared.name + ".sha256").read_bytes(),
+                             release.checksum(hashlib.sha256(archive.read_bytes()).hexdigest(), archive.name))
+
+
 class ReferencedReleaseTest(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()

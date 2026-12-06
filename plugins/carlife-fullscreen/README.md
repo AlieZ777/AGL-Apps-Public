@@ -23,11 +23,17 @@ CarLife 投屏时把画面铺满 1560×700 并隐藏左侧栏，退出时按保�
 
 - BetterMEB 安装后默认关闭自启；验收后再按需开启
 - 退出插件会调用 `cleanup.sh` 尽力恢复原布局；HMI 重启会彻底清除注入
-- 构建需要车机原厂 `viewhandler.jar` 和 `MIBHMI.jar`（仅编译期使用，不随包分发）：
+- 使用 JDK 21 和仓库 `source/2995/` 中由 Git LFS 管理的原厂 JAR；构建前按 `source/2995/inputs.json` 校验 SHA-256，仅编译期使用，不随包分发。生成的 Agent 与 Attach loader 均为 Java 8 字节码：
 
 ```sh
-HMI_JAR_DIR=/path/to/hmi-jars ./build.sh
+git lfs pull
+python3 plugins/carlife-fullscreen/build.py --inputs source --jdk "$JAVA_HOME" --output build/carlife-fullscreen
+python3 plugins/carlife-fullscreen/verify_package.py build/carlife-fullscreen/carlife-fullscreen-*.tar.gz
 ```
+
+也可通过 `--inputs /path/to/hmi-jars` 或 `HMI_JAR_DIR` 指定 SW2995 输入目录，兼容旧文件名 `MIBHMI.jar`，摘要必须与仓库锁定输入一致。
+
+PR 和 main 的 CI 自动编译并上传 `carlife-fullscreen-sw2995` 制品，包含安装用 `.tar.gz`、SHA-256 和构建记录。商店描述引用首个真实运行包；后续只需提高 `manifest.json` 的版本，main 构建通过后便会自动发布版本 Release 并更新商店目录。
 
 ## 作者
 
