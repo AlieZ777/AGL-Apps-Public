@@ -9,5 +9,8 @@
   },
   "supportedSystemVersions": [
     "2995"
-  ]
+  ],
+  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/carlife-fullscreen-0.1.0.tar.gz?ref=d61d11fce29d8f5a8cdd8f66b975d4b2353261c6",
+  "sha256": "399c74c5b6c26875186c3d56d8d4bb744808d2cb1d07564b8d7bc0450082850e",
+  "releaseAssetId": 840937638
 }
