@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 2,
+  "apiVersion": 2,
+  "id": "carlife-fullscreen",
+  "version": "0.1.0",
+  "type": "bettermeb",
+  "author": {
+    "name": "元宝"
+  },
+  "supportedSystemVersions": [
+    "2995"
+  ]
+}
