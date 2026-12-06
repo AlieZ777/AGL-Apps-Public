@@ -162,7 +162,7 @@ jobs:
           retention-days: 7
 
   carlife:
-    name: Build CarLife fullscreen for SW2995
+    name: Build CarLife fullscreen for SW2961/2978/2995/3001
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -177,12 +177,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Check CarLife build inputs, catalog and shell entrypoints
+      - name: Check CarLife compatibility, catalog and shell entrypoints
         run: |
           python3 tools/plugin-release.py check-catalog
           python3 -B tools/test-plugin-release.py
           python3 -B -m unittest discover -s plugins/carlife-fullscreen/tests -v
-          sh -n plugins/carlife-fullscreen/run.sh plugins/carlife-fullscreen/cleanup.sh
+          sh -n plugins/carlife-fullscreen/run.sh plugins/carlife-fullscreen/cleanup.sh plugins/carlife-fullscreen/lifecycle.sh
       - name: Compile Java 8 payloads and build installable package
         run: |
           python3 -B plugins/carlife-fullscreen/build.py \
@@ -191,7 +191,7 @@ jobs:
           python3 -B plugins/carlife-fullscreen/verify_package.py "$RUNNER_TEMP/carlife-build/"*.tar.gz
       - uses: actions/upload-artifact@v7
         with:
-          name: carlife-fullscreen-sw2995
+          name: carlife-fullscreen-multifirmware
           path: |
             ${{ runner.temp }}/carlife-build/*.tar.gz
             ${{ runner.temp }}/carlife-build/*.sha256

@@ -275,7 +275,7 @@ def build(package, output):
         run(sys.executable, "-B", directory / "check.py", "--jdk", java)
     if package.id == "carlife-fullscreen":
         run(sys.executable, "-B", "-m", "unittest", "discover", "-s", directory / "tests", "-v")
-        run("sh", "-n", directory / "run.sh", directory / "cleanup.sh")
+        run("sh", "-n", directory / "run.sh", directory / "cleanup.sh", directory / "lifecycle.sh")
     work = output / "build"
     run(sys.executable, directory / "build.py", *args[package.id], "--output", work)
     if package.id == "auto-day-night":
@@ -472,6 +472,11 @@ def publish(repo, artifacts, branch):
                 downloadUrl=f"https://api.github.com/repos/{repo}/contents/{package.store_path}?ref={revision}",
                 sha256=digest,
             )
+            for key in ("min_bettermeb_version", "update_activation", "update_restart_reason"):
+                if key in package.manifest:
+                    package.descriptor[key] = package.manifest[key]
+                else:
+                    package.descriptor.pop(key, None)
             if "sizeBytes" in package.descriptor:
                 package.descriptor["sizeBytes"] = archive.stat().st_size
             package.row[3] = package.version

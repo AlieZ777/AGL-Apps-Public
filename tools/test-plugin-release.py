@@ -322,6 +322,8 @@ class ReferencedReleaseTest(unittest.TestCase):
             release.catalog()
 
     def test_imported_version_builds_and_publishes_in_fork_without_changing_version(self):
+        self.manifest.update(min_bettermeb_version="3.2.6", update_activation="hmi_restart",
+                             update_restart_reason="Reload the Java agent")
         archive = self.root / self.package.filename
         with tarfile.open(archive, "w:gz") as tar:
             data = json.dumps(self.manifest).encode()
@@ -351,6 +353,9 @@ class ReferencedReleaseTest(unittest.TestCase):
         self.assertEqual(self.descriptor["version"], "0.2.3")
         self.assertEqual(self.descriptor["sha256"], digest)
         self.assertEqual(self.descriptor["releaseAssetId"], 456)
+        self.assertEqual(self.descriptor["min_bettermeb_version"], "3.2.6")
+        self.assertEqual(self.descriptor["update_activation"], "hmi_restart")
+        self.assertEqual(self.descriptor["update_restart_reason"], "Reload the Java agent")
         self.assertEqual(self.descriptor["downloadUrl"],
                          "https://api.github.com/repos/test/fork/contents/packages/auto-day-night-0.2.3.tar.gz?ref=" + "c" * 40)
 

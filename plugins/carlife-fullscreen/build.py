@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the SW2995 CarLife package with pinned, build-only firmware inputs."""
+"""Build CarLife against every explicitly supported, pinned firmware profile."""
 
 import argparse
 import gzip
@@ -27,28 +27,30 @@ def digest(data):
 
 
 def firmware_inputs(inputs):
-    directory = inputs / "2995" if (inputs / "2995").is_dir() else inputs
-    lock = json.loads((REPO / "source/2995/inputs.json").read_text(encoding="utf-8"))
-    jars = []
-    for key in ("view_jar", "hmi_jar"):
-        item = lock["files"][key]
-        path = directory / item["path"]
-        if key == "hmi_jar" and not path.is_file():
-            path = directory / "MIBHMI.jar"
-        if not path.is_file():
-            raise ValueError(f"Missing firmware input: {path}; run git lfs pull or set --inputs/HMI_JAR_DIR")
-        data = path.read_bytes()
-        if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
-            raise ValueError(f"LFS pointer instead of firmware JAR: {path}; run git lfs pull")
-        if digest(data) != item["sha256"]:
-            raise ValueError(f"Firmware SHA-256 mismatch: {path}")
-        jars.append(path)
-    return jars, {key: lock["files"][key] for key in ("view_jar", "hmi_jar")}
+    profiles = json.loads((ROOT / "firmware.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+    if set(manifest["supported_system_versions"]) != set(profiles) or "*" in profiles:
+        raise ValueError("CarLife requires one pinned JAR profile for each supported firmware; wildcard is not allowed")
+    jars = {}
+    for version, profile in profiles.items():
+        jars[version] = []
+        for item in profile["files"].values():
+            path = inputs / version / item["path"]
+            if not path.is_file():
+                raise ValueError(f"Missing firmware input: {path}; run git lfs pull")
+            data = path.read_bytes()
+            if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+                raise ValueError(f"LFS pointer instead of firmware JAR: {path}; run git lfs pull")
+            if digest(data) != item["sha256"]:
+                raise ValueError(f"Firmware SHA-256 mismatch: {path}")
+            jars[version].append(path)
+    return jars, profiles
 
 
-def jar(path, manifest, classes):
+def jar(path, manifest, classes, resources=None):
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         entries = {"META-INF/MANIFEST.MF": manifest.encode("utf-8")}
+        entries.update(resources or {})
         entries.update({p.relative_to(classes).as_posix(): p.read_bytes() for p in sorted(classes.rglob("*.class"))})
         for name, data in sorted(entries.items()):
             info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
@@ -59,7 +61,7 @@ def jar(path, manifest, classes):
 
 
 def build(inputs, jdk, output):
-    jars, provenance = firmware_inputs(inputs.resolve())
+    jars, profiles = firmware_inputs(inputs.resolve())
     javac = str(jdk.resolve() / "bin/javac") if jdk else shutil.which("javac")
     if not javac or not Path(javac).is_file():
         raise ValueError("javac not found; install JDK 21 or set --jdk/JAVA_HOME")
@@ -71,26 +73,35 @@ def build(inputs, jdk, output):
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as temporary:
         tmp = Path(temporary)
+        for version, classpath in jars.items():
+            probe = tmp / ("probe-" + version)
+            probe.mkdir()
+            subprocess.run([javac, "--release", "8", "-Xlint:-options", "-encoding", "UTF-8", "-g:none",
+                            "-cp", os.pathsep.join(map(str, classpath)), "-d", str(probe),
+                            str(ROOT / "tests/java/FirmwareApiProbe.java")], check=True)
         for kind, target, attributes in (
-            ("agent", "carlife-agent.jar", "Agent-Class: carlife.plugin.fullscreen.CarLifeAgent12\n"
+            ("agent", "carlife-agent.jar", "Agent-Class: carlife.plugin.fullscreen.v011.CarLifeAgent12\n"
              "Can-Redefine-Classes: false\nCan-Retransform-Classes: false\n"),
             ("loader", "attach-loader.jar", "Main-Class: carlife.loader.AttachLoader\n"),
         ):
             classes = tmp / kind
             classes.mkdir()
             sources = sorted((ROOT / "source" / kind).rglob("*.java"))
-            options = ["--release", "8", "-Xlint:-options", "-cp", os.pathsep.join(map(str, jars))] if kind == "agent" else [
+            options = ["--release", "8", "-Xlint:-options"] if kind == "agent" else [
                 "-source", "8", "-target", "8", "-Xlint:-options",
             ]
             # --release 8 hides the JDK-specific Attach API used by the loader.
             subprocess.run([javac, "-encoding", "UTF-8", "-g:none", *options, "-d", str(classes), *map(str, sources)], check=True)
-            jar(runtime / "payload" / target, "Manifest-Version: 1.0\n" + attributes + "\n", classes)
-    for name in ("manifest.json", "run.sh", "cleanup.sh", "README.md"):
+            resources = {"META-INF/carlife-firmware.properties": "".join(
+                version + "=" + profile["files"]["hmi_jar"]["sha256"] + "\n"
+                for version, profile in sorted(profiles.items())).encode("ascii")} if kind == "agent" else None
+            jar(runtime / "payload" / target, "Manifest-Version: 1.0\n" + attributes + "\n", classes, resources)
+    for name in ("manifest.json", "run.sh", "cleanup.sh", "lifecycle.sh", "README.md"):
         shutil.copyfile(ROOT / name, runtime / name)
         (runtime / name).chmod(0o755 if name.endswith(".sh") else 0o644)
     (runtime / "build.json").write_bytes(encode({
-        "id": manifest["id"], "version": manifest["version"], "firmware_version": "2995",
-        "java_class_major": 52, "inputs": provenance,
+        "id": manifest["id"], "version": manifest["version"], "supported_system_versions": manifest["supported_system_versions"],
+        "java_class_major": 52, "firmware_profiles": profiles, "compatibility": "pinned-runtime-reflection",
         "sources": {p.relative_to(ROOT).as_posix(): digest(p.read_bytes()) for p in sorted((ROOT / "source").rglob("*.java"))},
         "payload": {p.name: digest(p.read_bytes()) for p in sorted((runtime / "payload").glob("*.jar"))},
     }))
@@ -112,7 +123,7 @@ def build(inputs, jdk, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--inputs", type=Path, default=Path(os.environ.get("HMI_JAR_DIR") or REPO / "source"))
+    parser.add_argument("--inputs", type=Path, default=REPO / "source")
     parser.add_argument("--jdk", type=Path, default=os.environ.get("JAVA_HOME") or None)
     args = parser.parse_args()
     try:

@@ -1,0 +1,38 @@
+{
+  "firmware_version": "2978",
+  "hmi_version": "H48.6728.13",
+  "purpose": "Original on-device firmware inputs for future plugin compilation, comparison and adaptation; no plugin compatibility profile is added.",
+  "provenance": "Read from a user-authorized head unit on 2026-12-06 (Asia/Shanghai). SW2978 was reported by the user. HMI version is recorded from the on-device main JAR filename and matches the paired viewhandler JAR's embedded Maven version. Connection details, credentials and device-specific identity/configuration are excluded.",
+  "captured_at": "2026-12-06T13:41:16+08:00",
+  "validation": {
+    "remote_sha256_before_and_after": "match",
+    "local_sha256_vs_remote": "match",
+    "jar_crc": "pass",
+    "duplicate_jar_entries": "none",
+    "plugin_build": "not performed",
+    "vehicle_plugin_validation": "not performed"
+  },
+  "files": {
+    "view_jar": {
+      "path": "viewhandler.jar",
+      "sha256": "2faea1adf65005f522c45ccdd30a0b5b8d6ec1d6b076b0ddcddf0e9cb62c0cc3",
+      "size_bytes": 10079116,
+      "source_path": "/vw/hmi/Resources/skin1/viewhandler.jar",
+      "embedded_version": "H48.6728.13",
+      "version_metadata_entry": "META-INF/maven/de.vw.mib/VW_CNS3_OI10_Skin/pom.properties"
+    },
+    "hmi_jar": {
+      "path": "MIBHMI-STD-H48.6728.13-bin.jar",
+      "sha256": "1da59152a5019ecd15a4de78241ff0bf706581b34fa8e06e82ad2f06e7421934",
+      "size_bytes": 54293414,
+      "source_path": "/vw/hmi/jar/MIBHMI-STD-H48.6728.13-bin.jar"
+    },
+    "osgi_jar": {
+      "path": "osgi.jar",
+      "sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b",
+      "size_bytes": 12062,
+      "source_path": "/vw/hmi/lib/osgi.jar",
+      "provenance": "Read directly from this head unit; byte-identical to the existing 2961, 2995 and 3001 osgi.jar inputs. Used only as compile-time interfaces."
+    }
+  }
+}

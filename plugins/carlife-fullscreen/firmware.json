@@ -1,0 +1,66 @@
+{
+  "2961": {
+    "hmi_version": "H48.6223.14",
+    "files": {
+      "hmi_jar": {
+        "path": "MIBHMI-STD-H48.6223.14-bin.jar",
+        "sha256": "02b0bfbc10755cd7e83b8367dccb6f62f35b49c2e5fc9f82d26fa15fc4f8b073"
+      },
+      "osgi_jar": {
+        "path": "osgi.jar",
+        "sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b"
+      }
+    }
+  },
+  "2978": {
+    "hmi_version": "H48.6728.13",
+    "files": {
+      "hmi_jar": {
+        "path": "MIBHMI-STD-H48.6728.13-bin.jar",
+        "sha256": "1da59152a5019ecd15a4de78241ff0bf706581b34fa8e06e82ad2f06e7421934"
+      },
+      "osgi_jar": {
+        "path": "osgi.jar",
+        "sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b"
+      },
+      "view_jar": {
+        "path": "viewhandler.jar",
+        "sha256": "2faea1adf65005f522c45ccdd30a0b5b8d6ec1d6b076b0ddcddf0e9cb62c0cc3"
+      }
+    }
+  },
+  "2995": {
+    "hmi_version": "HCN1.1.134",
+    "files": {
+      "hmi_jar": {
+        "path": "MIBHMI-STD-HCN1.1.134-bin.jar",
+        "sha256": "c27e37f93b9877c023487af8566e5cb33b9475835fcee6fe1b68f6c8affc7e17"
+      },
+      "osgi_jar": {
+        "path": "osgi.jar",
+        "sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b"
+      },
+      "view_jar": {
+        "path": "viewhandler.jar",
+        "sha256": "9bd5764fabe2cf79e5193f2dd39c38954f6170a8f016c229c133e2b8165a1ce1"
+      }
+    }
+  },
+  "3001": {
+    "hmi_version": "HCN1.1.153",
+    "files": {
+      "hmi_jar": {
+        "path": "MIBHMI-STD-HCN1.1.153-bin.jar",
+        "sha256": "9af3c4a335693cc7baf081dda5b938e6e5fb1dc463bb3dd1799cf2e62740819d"
+      },
+      "osgi_jar": {
+        "path": "osgi.jar",
+        "sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b"
+      },
+      "view_jar": {
+        "path": "viewhandler.jar",
+        "sha256": "781a050ef2315797e9a20a578e368948271566208c743c898a95b0b6a56f391b"
+      }
+    }
+  }
+}
