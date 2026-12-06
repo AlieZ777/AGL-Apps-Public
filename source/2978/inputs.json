@@ -1,7 +1,7 @@
 {
   "firmware_version": "2978",
   "hmi_version": "H48.6728.13",
-  "purpose": "Original on-device firmware inputs for future plugin compilation, comparison and adaptation; no plugin compatibility profile is added.",
+  "purpose": "SW2978 plugin adaptation inputs with independently pinned menu classes and OEM publication symbols. Local build/fixture validation only; no vehicle validation.",
   "provenance": "Read from a user-authorized head unit on 2026-12-06 (Asia/Shanghai). SW2978 was reported by the user. HMI version is recorded from the on-device main JAR filename and matches the paired viewhandler JAR's embedded Maven version. Connection details, credentials and device-specific identity/configuration are excluded.",
   "captured_at": "2026-12-06T13:41:16+08:00",
   "validation": {
@@ -9,7 +9,7 @@
     "local_sha256_vs_remote": "match",
     "jar_crc": "pass",
     "duplicate_jar_entries": "none",
-    "plugin_build": "not performed",
+    "plugin_build": "See each plugin build and CI records; source synchronization alone does not establish runtime compatibility",
     "vehicle_plugin_validation": "not performed"
   },
   "files": {
@@ -34,5 +34,158 @@
       "source_path": "/vw/hmi/lib/osgi.jar",
       "provenance": "Read directly from this head unit; byte-identical to the existing 2961, 2995 and 3001 osgi.jar inputs. Used only as compile-time interfaces."
     }
-  }
+  },
+  "patch": {
+    "class_prefix": "generated/de/vw/mib/appui/controlcenter/internal/view/",
+    "day_night_property": 2000000029,
+    "targets": [
+      {
+        "name": "Sc__0",
+        "sha256": "a72d14f213820017654e9eb50a70ca6159e2e3f5774bc188fddbcc8be3b034df",
+        "kind": "layout",
+        "group": "Sc",
+        "widgets": [
+          {
+            "index": 33,
+            "name": "DropDownDayNightMode",
+            "original_height": 280,
+            "patched_height": 400,
+            "bytecode_offset": 19610
+          },
+          {
+            "index": 34,
+            "name": "Background",
+            "original_height": 280,
+            "patched_height": 400,
+            "bytecode_offset": 19809
+          },
+          {
+            "index": 35,
+            "name": "DDList",
+            "original_height": 280,
+            "patched_height": 400,
+            "bytecode_offset": 20037
+          }
+        ]
+      },
+      {
+        "name": "Sc__1",
+        "sha256": "ae3cb4735b19da6013d68727a7a5ea360625707ac9eda22aa4f36ca5942a5577",
+        "kind": "selection",
+        "group": "Sc",
+        "daynight_reads": 1
+      },
+      {
+        "name": "Sc__3",
+        "sha256": "afc7deebfcf84a94e9c76746a44c84a9a497b57ac7a98ce1cf2cc78b99b19e25",
+        "kind": "row",
+        "group": "Sc",
+        "daynight_reads": 2,
+        "mode": 0
+      },
+      {
+        "name": "Sc__4",
+        "sha256": "f1749e86e07fce9f7d299529714de801c89df959de8c5af5c06f617ad731236e",
+        "kind": "row",
+        "group": "Sc",
+        "daynight_reads": 2,
+        "mode": 1
+      },
+      {
+        "name": "Sc__5",
+        "sha256": "dd117cab2abffcb8bf6c776cd7d6f67483e3af2b5e630ed0eab8f041d5589715",
+        "kind": "row",
+        "group": "Sc",
+        "daynight_reads": 2,
+        "mode": 2,
+        "visibility": {
+          "bytecode_offset": 7169,
+          "before": 3,
+          "after": 4
+        }
+      },
+      {
+        "name": "Scm__0",
+        "sha256": "14e25423e403fc5e5abb8dc55e9f176511f1c68768de86be8bb0e350e4c4289e",
+        "kind": "layout",
+        "group": "Scm",
+        "widgets": [
+          {
+            "index": 38,
+            "name": "DropDownDayNightMode",
+            "original_height": 280,
+            "patched_height": 400,
+            "bytecode_offset": 20820
+          },
+          {
+            "index": 39,
+            "name": "Background",
+            "original_height": 280,
+            "patched_height": 400,
+            "bytecode_offset": 21019
+          },
+          {
+            "index": 40,
+            "name": "DDList",
+            "original_height": 237,
+            "patched_height": 357,
+            "bytecode_offset": 21247
+          }
+        ]
+      },
+      {
+        "name": "Scm__1",
+        "sha256": "965fa45cd36d1b590909eb66f42076635af6fa4ff5db3c8e35849a0d0112f9f5",
+        "kind": "selection",
+        "group": "Scm",
+        "daynight_reads": 1
+      },
+      {
+        "name": "Scm__7",
+        "sha256": "8c772b62fc857e811f725342523d52d2f49971625874ba69a5688379e4732799",
+        "kind": "row",
+        "group": "Scm",
+        "daynight_reads": 2,
+        "mode": 0
+      },
+      {
+        "name": "Scm__8",
+        "sha256": "d7ef1f4eea64973fd4c5fdf883896866258474f20e4a60cf671c0b0073444880",
+        "kind": "row",
+        "group": "Scm",
+        "daynight_reads": 2,
+        "mode": 1
+      },
+      {
+        "name": "Scm__9",
+        "sha256": "326d6db401daf56c8efd21a9d3dde08b6d1b000941db778bc57d7a3d0b071263",
+        "kind": "row",
+        "group": "Scm",
+        "daynight_reads": 2,
+        "mode": 2,
+        "visibility": {
+          "bytecode_offset": 7212,
+          "before": 3,
+          "after": 4
+        }
+      }
+    ]
+  },
+  "runtime_symbols": {
+    "jIz": "jxp",
+    "jIA": "jxq",
+    "jIB": "jxr",
+    "jIC": "jxs",
+    "jID": "jxt",
+    "jIE": "jxu",
+    "jIF": "jxv",
+    "jIK": "jxA",
+    "jIM": "jxC",
+    "jNn": "jCd",
+    "jOr": "jDh",
+    "jLl": "jAb",
+    "Oq": "Ne",
+    "Or": "Nf"
+  },
+  "runtime_source_sha256": "85ab711f1cc7085f51c567cf225477a5b32c9e3f00358608d392ea130d99f114"
 }

@@ -1,8 +1,13 @@
 {
   "firmware_version": "2961",
   "hmi_version": "H48.6223.14",
-  "provenance": "HMI and OSGi supplied together by the user for N-SPORT source builds; both confirmed as SW2961 inputs. Stored as Git LFS inputs in this repository. Never included in plugin release archives.",
+  "provenance": "HMI and OSGi supplied together by the user for N-SPORT source builds; both confirmed as SW2961 inputs. Stored as Git LFS inputs in the AGL-Apps repositories. Never included in plugin release archives.",
+  "carplay_provenance": "The user supplied the matching H48.6223.14 viewhandler JAR on 2026-12-05 for SW2961 CarPlay fullscreen adaptation. Embedded Maven version matches the existing HMI. Compilation and static/fixture checks do not establish vehicle validation.",
   "files": {
+    "view_jar": {
+      "path": "viewhandler.jar",
+      "sha256": "eb5283f99415ee28304982586539bc3a190628702f1d43af147873a4487c3260"
+    },
     "hmi_jar": {
       "path": "MIBHMI-STD-H48.6223.14-bin.jar",
       "sha256": "02b0bfbc10755cd7e83b8367dccb6f62f35b49c2e5fc9f82d26fa15fc4f8b073"
@@ -11,5 +16,159 @@
       "path": "osgi.jar",
       "sha256": "69a64d1a1c4dd99b292f9d52af0bb25ad9d6d6b1260f6ce03f7fc7608b43844b"
     }
-  }
+  },
+  "patch": {
+    "class_prefix": "generated/de/vw/mib/appui/controlcenter/internal/view/",
+    "day_night_property": 2000000029,
+    "targets": [
+      {
+        "name": "Sc__0",
+        "sha256": "31bb4ac8178a129193d6bd4ce010a47854ccdacf76522c32a5143b010bdcc2e8",
+        "kind": "layout",
+        "group": "Sc",
+        "widgets": [
+          {
+            "index": 33,
+            "name": "DropDownDayNightMode",
+            "original_height": 280,
+            "patched_height": 400,
+            "bytecode_offset": 19571
+          },
+          {
+            "index": 34,
+            "name": "Background",
+            "original_height": 280,
+            "patched_height": 400,
+            "bytecode_offset": 19770
+          },
+          {
+            "index": 35,
+            "name": "DDList",
+            "original_height": 280,
+            "patched_height": 400,
+            "bytecode_offset": 19998
+          }
+        ]
+      },
+      {
+        "name": "Sc__1",
+        "sha256": "5692e7b23e899a451f18664d5247829042c7774d35277bc1f254830b170b5c14",
+        "kind": "selection",
+        "group": "Sc",
+        "daynight_reads": 1
+      },
+      {
+        "name": "Sc__3",
+        "sha256": "f9a897343f6b9e10511aecdab3aec6a839e4e4a8945eda0a5419c6078022fa37",
+        "kind": "row",
+        "group": "Sc",
+        "daynight_reads": 2,
+        "mode": 0
+      },
+      {
+        "name": "Sc__4",
+        "sha256": "685ed60baf610acbede9c14d73505dd5e420b2a8570511f717f05aee2e69adf0",
+        "kind": "row",
+        "group": "Sc",
+        "daynight_reads": 2,
+        "mode": 1
+      },
+      {
+        "name": "Sc__5",
+        "sha256": "73e950a2bfa813793ac3924c70e95e4f64cdbfe3ae416cbe8cf9d99f7e4cb096",
+        "kind": "row",
+        "group": "Sc",
+        "daynight_reads": 2,
+        "mode": 2,
+        "visibility": {
+          "bytecode_offset": 7169,
+          "before": 3,
+          "after": 4
+        }
+      },
+      {
+        "name": "Scm__0",
+        "sha256": "740956c8e4a9a213cdc1cf7bfdfb78e64989908e7e819c58ce9369e0f63c7831",
+        "kind": "layout",
+        "group": "Scm",
+        "widgets": [
+          {
+            "index": 38,
+            "name": "DropDownDayNightMode",
+            "original_height": 280,
+            "patched_height": 400,
+            "bytecode_offset": 20781
+          },
+          {
+            "index": 39,
+            "name": "Background",
+            "original_height": 280,
+            "patched_height": 400,
+            "bytecode_offset": 20980
+          },
+          {
+            "index": 40,
+            "name": "DDList",
+            "original_height": 237,
+            "patched_height": 357,
+            "bytecode_offset": 21208
+          }
+        ]
+      },
+      {
+        "name": "Scm__1",
+        "sha256": "8f012fb2c6f18e1f41e41cb1987d2ed925b674a0deb64a1f3962519d6e887517",
+        "kind": "selection",
+        "group": "Scm",
+        "daynight_reads": 1
+      },
+      {
+        "name": "Scm__7",
+        "sha256": "5316b56d5ff3de1f644aa3cbdbebbf4b2f836ab4797aa4ad85eb06430b88399f",
+        "kind": "row",
+        "group": "Scm",
+        "daynight_reads": 2,
+        "mode": 0
+      },
+      {
+        "name": "Scm__8",
+        "sha256": "b4f554a3340819c360cb57f79dbd8b9594641e7a78ca3c25376759bac1bbb3e4",
+        "kind": "row",
+        "group": "Scm",
+        "daynight_reads": 2,
+        "mode": 1
+      },
+      {
+        "name": "Scm__9",
+        "sha256": "5d2f4ae7cd9042304dda4719d70487a62cf6c2edfa7c5ce1d22a14cdcb52806e",
+        "kind": "row",
+        "group": "Scm",
+        "daynight_reads": 2,
+        "mode": 2,
+        "visibility": {
+          "bytecode_offset": 7212,
+          "before": 3,
+          "after": 4
+        }
+      }
+    ]
+  },
+  "runtime_source_sha256": "5a8740095bfdeec94ddbe5dd4497ab792c1e661ed669088fc7906d8a7833fdf0",
+  "runtime_symbols": {
+    "jIz": "jwu",
+    "jIA": "jwv",
+    "jIB": "jww",
+    "jIC": "jwx",
+    "jID": "jwy",
+    "jIE": "jwz",
+    "jIF": "jwA",
+    "jIK": "jwF",
+    "jIM": "jwH",
+    "jNn": "jBi",
+    "jOr": "jCm",
+    "jLl": "jzg",
+    "Oq": "Nf",
+    "Or": "Ng"
+  },
+  "daynight_provenance": "Independent SW2961 day/night profile: H48.6223.14 OEM symbols and all ten menu digests verified against supplied original JARs. Same widget indices/heights, layout class edit offsets are 39 bytes earlier than HCN1.1.134. Vehicle validation not performed."
 }
