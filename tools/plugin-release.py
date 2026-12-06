@@ -19,7 +19,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS_BRANCH = "package-assets"
 ASSETS_REF = f"refs/remotes/origin/{ASSETS_BRANCH}"
-HOSTED_FIRMWARE_PLUGINS = {"auto-day-night", "drive-mode-memory", "ble-tpms", "nsport-studio"}
+HOSTED_FIRMWARE_PLUGINS = {"auto-day-night", "drive-mode-memory", "ble-tpms", "nsport-studio", "carlife-fullscreen"}
 SELF_HOSTED_PLUGINS = {"carplay-fullscreen"}
 COMMIT = re.compile(r"[a-f0-9]{40}")
 
@@ -258,6 +258,7 @@ def build(package, output):
             "drive-mode-memory": ["--hmi-jar", hmi_2995],
             "ble-tpms": ["--hmi-jar", hmi_2995, "--osgi-jar", inputs / "2995/osgi.jar", "--jdk", java],
             "nsport-studio": ["--inputs", inputs, "--jdk", java],
+            "carlife-fullscreen": ["--inputs", inputs, "--jdk", java],
             "carplay-fullscreen": [
                 "--hmi-api", hmi_2995, "--hmi-api-3001", hmi_3001, "--java-home", java,
                 "--java8-home", os.environ.get("JAVA8_HOME", ""), "--native-input", inputs / "2995/carplay",
@@ -272,6 +273,9 @@ def build(package, output):
         run("sh", "-n", directory / "run.sh", directory / "cleanup.sh")
     if package.id == "nsport-studio":
         run(sys.executable, "-B", directory / "check.py", "--jdk", java)
+    if package.id == "carlife-fullscreen":
+        run(sys.executable, "-B", "-m", "unittest", "discover", "-s", directory / "tests", "-v")
+        run("sh", "-n", directory / "run.sh", directory / "cleanup.sh")
     work = output / "build"
     run(sys.executable, directory / "build.py", *args[package.id], "--output", work)
     if package.id == "auto-day-night":
@@ -283,6 +287,8 @@ def build(package, output):
     if package.id == "ble-tpms":
         run(sys.executable, directory / "tools/verify_package.py", work / package.filename,
             "--report", work / "package-verification.json")
+    if package.id == "carlife-fullscreen":
+        run(sys.executable, "-B", directory / "verify_package.py", work / package.filename)
     return work / package.filename
 
 

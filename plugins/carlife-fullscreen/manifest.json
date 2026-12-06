@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "carlife-fullscreen",
+  "name": "CarLife 全屏",
+  "version": "0.1.0",
+  "supported_system_versions": ["2995"],
+  "type": "daemon",
+  "enabled": true,
+  "autostart": false,
+  "entrypoint": "run.sh",
+  "cleanup_entrypoint": "cleanup.sh",
+  "ready": {"type": "file", "stable_sec": 2},
+  "restart": {"policy": "never", "max_retries": 0, "backoff_sec": []},
+  "start_timeout_sec": 60,
+  "stop_timeout_sec": 30,
+  "priority": 35
+}

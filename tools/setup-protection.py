@@ -5,10 +5,39 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def download(item):
+    urls = [item['url']]
+    central = 'https://repo.maven.apache.org/maven2/'
+    if item['url'].startswith(central):
+        urls.append('https://maven-central.storage-download.googleapis.com/maven2/' + item['url'][len(central):])
+    for attempt in range(3):
+        for url in urls:
+            try:
+                request = urllib.request.Request(url, headers={'User-Agent': 'AGL-Apps-build/1.0'})
+                with urllib.request.urlopen(request, timeout=60) as response:
+                    data = response.read()
+            except urllib.error.HTTPError as error:
+                if error.code not in (403, 408, 429, 500, 502, 503, 504):
+                    raise
+                failure = error
+                continue
+            except (urllib.error.URLError, TimeoutError) as error:
+                failure = error
+                continue
+            if hashlib.sha256(data).hexdigest() != item['sha256']:
+                raise RuntimeError('Protection tool checksum mismatch: ' + item['filename'])
+            return data
+        if attempt < 2:
+            time.sleep(2 ** attempt)
+    raise RuntimeError('Cannot download protection tool: ' + item['filename']) from failure
 
 
 def main():
@@ -23,11 +52,7 @@ def main():
     for item in lock['maven_jars']:
         target = library/item['filename']
         if not target.is_file():
-            with urllib.request.urlopen(item['url'], timeout=60) as response:
-                data = response.read()
-            if hashlib.sha256(data).hexdigest() != item['sha256']:
-                raise RuntimeError('Protection tool checksum mismatch: ' + item['filename'])
-            target.write_bytes(data)
+            target.write_bytes(download(item))
         elif hashlib.sha256(target.read_bytes()).hexdigest() != item['sha256']:
             raise RuntimeError('Existing protection tool checksum mismatch: ' + str(target))
         filenames.append(item['filename'])
