@@ -1,17 +1,32 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "id": "carlife-fullscreen",
   "name": "CarLife 全屏",
-  "version": "0.1.0",
-  "supported_system_versions": ["2995"],
+  "version": "0.1.1",
+  "supported_system_versions": [
+    "2961",
+    "2978",
+    "2995",
+    "3001"
+  ],
   "type": "daemon",
   "enabled": true,
   "autostart": false,
   "entrypoint": "run.sh",
   "cleanup_entrypoint": "cleanup.sh",
-  "ready": {"type": "file", "stable_sec": 2},
-  "restart": {"policy": "never", "max_retries": 0, "backoff_sec": []},
+  "ready": {
+    "type": "file",
+    "stable_sec": 2
+  },
+  "restart": {
+    "policy": "never",
+    "max_retries": 0,
+    "backoff_sec": []
+  },
   "start_timeout_sec": 60,
   "stop_timeout_sec": 30,
-  "priority": 35
+  "priority": 35,
+  "min_bettermeb_version": "3.2.6",
+  "update_activation": "hmi_restart",
+  "update_restart_reason": "更新后重启 HMI，清除旧版已加载的 Agent。"
 }

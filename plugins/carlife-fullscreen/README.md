@@ -1,39 +1,46 @@
 # CarLife 全屏
 
-CarLife 投屏时把画面铺满 1560×700 并隐藏左侧栏，退出时按保存的原几何完整恢复。运行时通过 JDK Attach 注入 HMI 的 Java 进程，**不修改任何原厂文件、不替换 `viewhandler.jar`**。
+进入 CarLife 后隐藏侧栏，将 CarLife 视图和 Canvas 调整为当前原厂屏幕的实际尺寸；退出、停止或注入失败时恢复本次保存的几何和侧栏可见性。不修改原厂文件，不替换 `viewhandler.jar`。
 
-## 已验证范围
+## 固件范围
 
-- 大众 ID.3，ICAS3 S2995，HMI HCN1.1.134，中控 1560×700
-- 系统版本 `3001` 未验证
+仅支持 `firmware.json` 中有真实原厂 JAR 和 SHA-256 的版本，禁止用 `*` 声明界面插件兼容。
 
-## 行为
+| 软件版本 | HMI | 验证范围 |
+| --- | --- | --- |
+| 2961 | H48.6223.14 | 原厂 API 编译、JAR 身份核验、离线回归；实车待验证 |
+| 2978 | H48.6728.13 | 原厂 API 编译、JAR 身份核验、离线回归；实车待验证 |
+| 2995 | HCN1.1.134 | 作者已验证旧版 ID.3；本版完成 API 与离线回归，实车仍需复验 |
+| 3001 | HCN1.1.153 | 原厂 API 编译、JAR 身份核验、离线回归；实车待验证 |
 
-- 监视线程每 1.5 秒检查 `CARLIFE_MAIN` 视图；出现后约 0.5 秒应用全屏，消失后立即恢复
-- HMI 重启后由 `run.sh` 的守护循环重新注入
-- 不依赖原厂日夜、导航或其它插件
+运行时核对 HMI JAR 的真实 SHA-256，同一软件号的其他 HMI 变体、缺少配套 JAR 的固件均不启用。需要带 JDK Attach 支持的原厂 Java 8 环境；从目标进程定位 JVM 和 `tools.jar`，不依赖固定安装路径。
 
-## 已知问题
+## 行为与限制
 
-- **不是 1:1 分辨率**：原厂 `viewhandler.jar` 下视频层按 1365×700 渲染后拉到 1560×700，横向约 1.14 倍，画面略糊、触摸有轻微偏移。要 1:1 需要改原厂视图常量（`rbC/rbD` 666/1354 → 700/1366），本插件不包含
-- 极快速反复进出 CarLife 时，HMI 布局引擎有竞态，偶发错位，重进一次可恢复
-- **还有其它未发现的 bug**：这是个人实验项目，只在作者自己的车上长期验证过。欢迎大家一起研究、提 Issue 或 PR
+- 通过原厂 UI Invoker 操作控件，约 0.5 秒稳定等待后应用全屏；按实际屏幕尺寸适配 1920×860 等分辨率，保留原车 240 像素侧栏的完整恢复信息。
+- 保存并恢复确切对象的几何及侧栏原始可见性。重复启动不会叠加监视线程，停止先使旧回调失效，再恢复布局。
+- HMI 重启后重新核对 PID 和启动 tick、输入摘要及接口；只清理本插件的资源，不按进程名称批量杀进程。
+- 不修改原厂视频层分辨率常量。全屏几何适配不保证视频 1:1 清晰度与触摸映射，仍需各固件实车验收。快速切换时的原厂布局竞态仍需观察。
+- BetterMEB 3.2.6+，安装后默认关闭自启。更新需重启 HMI，清除旧版本已加载的 Agent；版本之间使用独立类命名空间。
 
-## 安装与回退
+## 构建与 CI
 
-- BetterMEB 安装后默认关闭自启；验收后再按需开启
-- 退出插件会调用 `cleanup.sh` 尽力恢复原布局；HMI 重启会彻底清除注入
-- 使用 JDK 21 和仓库 `source/2995/` 中由 Git LFS 管理的原厂 JAR；构建前按 `source/2995/inputs.json` 校验 SHA-256，仅编译期使用，不随包分发。生成的 Agent 与 Attach loader 均为 Java 8 字节码：
+从仓库根目录执行，使用 JDK 21，生成 Java 8（class major 52）组件：
 
 ```sh
 git lfs pull
+python3 -B -m unittest discover -s plugins/carlife-fullscreen/tests -v
 python3 plugins/carlife-fullscreen/build.py --inputs source --jdk "$JAVA_HOME" --output build/carlife-fullscreen
 python3 plugins/carlife-fullscreen/verify_package.py build/carlife-fullscreen/carlife-fullscreen-*.tar.gz
 ```
 
-也可通过 `--inputs /path/to/hmi-jars` 或 `HMI_JAR_DIR` 指定 SW2995 输入目录，兼容旧文件名 `MIBHMI.jar`，摘要必须与仓库锁定输入一致。
+构建逐一校验四个固件的输入摘要，并用各自 HMI/OSGi JAR 编译 `FirmwareApiProbe.java`。Agent 通过反射调用这些已验证接口，包内只带自编代码与允许的输入摘要，不分发原厂 JAR。回归覆盖多种屏幕尺寸、侧栏原始隐藏状态、部分失败回滚、重复启停及未知 JAR 拒绝。
 
-PR 和 main 的 CI 自动编译并上传 `carlife-fullscreen-sw2995` 制品，包含安装用 `.tar.gz`、SHA-256 和构建记录。商店描述引用首个真实运行包；后续只需提高 `manifest.json` 的版本，main 构建通过后便会自动发布版本 Release 并更新商店目录。
+PR 和 main 的 CI 自动上传 `carlife-fullscreen-multifirmware`，包含安装 `.tar.gz`、SHA-256 和构建记录。main 构建通过后自动发布预发布 Release 并更新商店目录；后续提高 `manifest.json` 版本即可触发新包发布。增加固件前须补充对应的 LFS JAR、来源摘要和 `firmware.json`，并通过相同检查。
+
+## 回退
+
+先停止插件并确认清理成功，再重启 HMI 清除已加载的 Agent，随后安装上一版本原包及其匹配目录描述。0.1.0 仅支持 SW2995。保留 `data/`，不要手改已发布包的清单或摘要。
 
 ## 作者
 

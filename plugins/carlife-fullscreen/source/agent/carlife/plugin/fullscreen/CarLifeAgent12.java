@@ -1,238 +1,292 @@
-package carlife.plugin.fullscreen;
+package carlife.plugin.fullscreen.v011;
 
-import de.vw.mib.widgets.models.ContainerModel;
-import de.vw.mib.widgets.models.WidgetModel;
 import java.io.File;
 import java.io.FileWriter;
+import java.io.InputStream;
 import java.lang.instrument.Instrumentation;
+import java.lang.reflect.Array;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.security.MessageDigest;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Properties;
+import java.util.concurrent.Callable;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
-/**
- * CarLife 全屏 agent v6：apply 时保存"对象+原几何"，restore 只还原这些对象，
- * 避免误改主界面同名控件。
- */
+/** Reflection-only Java 8 agent: no dependency on a particular firmware's classes. */
 public final class CarLifeAgent12 {
-
-    private static final int FULL_W = 1560;
-    private static final int FULL_H = 700;
-    private static final String VIEW_NAME = "CARLIFE_MAIN";
-    private static final String SIDEBAR_NAME = "ScreenAreaMainBar";
-
-    private static ClassLoader cl;
-    private static Object eventDispatcher;
-    private static volatile boolean applied = false;
-    private static volatile long pendingSince = 0L;
+    private static Object dispatcher;
+    private static Object context;
+    private static Thread monitor;
+    private static volatile long generation;
+    private static boolean applied;
+    private static Object appliedScreen;
+    private static long pendingSince;
+    private static final List<Bounds> saved = new ArrayList<Bounds>();
     private static Object sidebar;
-    private static final List<Object> savedObjs = new ArrayList<Object>();
-    private static final List<int[]> savedBounds = new ArrayList<int[]>();
+    private static boolean sidebarVisible;
 
-    private CarLifeAgent12() {
-    }
+    private CarLifeAgent12() { }
 
-    public static void agentmain(String args, Instrumentation inst) throws Exception {
-        String action = "apply";
-        String status = "/tmp/carlife-fs12.status";
-        if (args != null) {
-            for (String kv : args.split(";")) {
-                int i = kv.indexOf('=');
-                if (i <= 0) continue;
-                String k = kv.substring(0, i), v = kv.substring(i + 1);
-                if ("action".equals(k)) action = v;
-                else if ("status".equals(k)) status = v;
+    public static synchronized void agentmain(String args, Instrumentation inst) throws Exception {
+        String action = "monitor", status = null;
+        if (args != null) for (String pair : args.split(";")) {
+            int at = pair.indexOf('=');
+            if (at > 0) {
+                if ("action".equals(pair.substring(0, at))) action = pair.substring(at + 1);
+                if ("status".equals(pair.substring(0, at))) status = pair.substring(at + 1);
             }
         }
-        StringBuilder log = new StringBuilder();
+        if (status == null) throw new IllegalArgumentException("status path required");
+        String result;
         try {
-            boolean found = false;
-            for (Class<?> c : inst.getAllLoadedClasses()) {
-                if (c.getName().startsWith("de.vw.mib.")) { cl = c.getClassLoader(); found = true; break; }
-            }
-            if (!found) throw new IllegalStateException("HMI classes not found");
-            Object ed = field("de.vw.mib.widgets.internal.ServiceManager", "eventDispatcher");
-            if (ed == null) ed = field("de.vw.mib.asl.framework.internal.framework.ServiceManager", "eventDispatcher");
-            if (ed == null) throw new IllegalStateException("eventDispatcher absent");
-            eventDispatcher = ed;
-
-            final String act = action;
-            runOnUi(new Runnable() {
-                public void run() {
-                    if ("restore".equals(act)) restore();
-                    else if ("apply".equals(act)) apply();
+            if (dispatcher == null || context == null) discover(inst);
+            if ("restore".equals(action)) {
+                generation++;
+                if (monitor != null) monitor.interrupt();
+                monitor = null;
+                ui(new Callable<Object>() { public Object call() throws Exception { restore(); return null; } });
+                result = "restored=true\n";
+            } else if ("monitor".equals(action)) {
+                ui(new Callable<Object>() { public Object call() throws Exception { screen(); return null; } });
+                if (monitor == null || !monitor.isAlive()) {
+                    final long session = ++generation;
+                    final String statusPath = status;
+                    monitor = new Thread(new Runnable() {
+                        public void run() { monitorLoop(session, statusPath); }
+                    }, "CarLifeFullscreenMonitor");
+                    monitor.setDaemon(true);
+                    monitor.start();
                 }
-            });
-            if ("monitor".equals(act)) {
-                Thread t = new Thread(new Runnable() {
-                    public void run() { monitorLoop(); }
-                }, "CarLifeFullscreenMonitor");
-                t.setDaemon(true);
-                t.start();
-                log.append("monitor=started\n");
-            }
-            log.append("applied=").append(applied).append('\n');
-        } catch (Throwable t) {
-            log.append("error=").append(t).append('\n');
+                result = "monitor=started\n";
+            } else throw new IllegalArgumentException("Unknown action: " + action);
+        } catch (Throwable error) {
+            result = "error=" + error.toString().replace('\n', ' ') + "\n";
         }
-        FileWriter w = new FileWriter(new File(status), false);
-        try { w.write(log.toString()); } finally { w.close(); }
+        writeStatus(status, result);
     }
 
-    private static void monitorLoop() {
-        while (true) {
+    private static void discover(Instrumentation inst) throws Exception {
+        // Resolve the already loaded ServiceManager rather than an arbitrary VW class loader.
+        for (String name : new String[]{"de.vw.mib.widgets.internal.ServiceManager",
+                                       "de.vw.mib.asl.framework.internal.framework.ServiceManager"}) {
+            for (Class<?> type : inst.getAllLoadedClasses()) if (name.equals(type.getName())) {
+                try {
+                    Object candidate = type.getField("eventDispatcher").get(null);
+                    Object bundle = type.getField("bundleContext").get(null);
+                    if (candidate != null && bundle != null && method(candidate, "invoke", new Object[]{new Runnable() { public void run() {} }}) != null) {
+                        verifyFirmware(type);
+                        dispatcher = candidate;
+                        context = bundle;
+                        return;
+                    }
+                } catch (ReflectiveOperationException ignored) { }
+            }
+        }
+        throw new IllegalStateException("HMI UI Invoker/OSGi context unavailable");
+    }
+
+    private static void verifyFirmware(Class<?> type) throws Exception {
+        Properties supported = new Properties();
+        InputStream resource = CarLifeAgent12.class.getResourceAsStream("/META-INF/carlife-firmware.properties");
+        if (resource == null) throw new IllegalStateException("Firmware profile resource missing");
+        try { supported.load(resource); } finally { resource.close(); }
+        if (type.getProtectionDomain() == null || type.getProtectionDomain().getCodeSource() == null)
+            throw new IllegalStateException("Cannot identify HMI JAR");
+        File jar = new File(type.getProtectionDomain().getCodeSource().getLocation().toURI());
+        if (!jar.isFile()) throw new IllegalStateException("HMI classes do not originate from a pinned JAR");
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        InputStream input = new java.io.FileInputStream(jar);
+        try {
+            byte[] buffer = new byte[65536];
+            for (int count; (count = input.read(buffer)) >= 0;) digest.update(buffer, 0, count);
+        } finally { input.close(); }
+        StringBuilder hex = new StringBuilder();
+        for (byte value : digest.digest()) hex.append(String.format("%02x", value & 255));
+        if (!supported.containsValue(hex.toString())) throw new IllegalStateException("Unsupported HMI JAR SHA-256: " + hex);
+    }
+
+    private static Object ui(Callable<Object> work) throws Exception {
+        FutureTask<Object> task = new FutureTask<Object>(work);
+        call(dispatcher, "invoke", task);
+        try { return task.get(5, TimeUnit.SECONDS); }
+        catch (Exception error) { task.cancel(false); throw error; }
+    }
+
+    private static Object screen() throws Exception {
+        Object reference = call(context, "getServiceReference", "de.vw.mib.desktop.DesktopManager");
+        if (reference == null) throw new IllegalStateException("DesktopManager unavailable");
+        try {
+            Object desktop = call(context, "getService", reference);
+            Object screen = call(desktop, "getScreen");
+            if (screen == null || number(screen, "get_width") <= 0 || number(screen, "get_height") <= 0)
+                throw new IllegalStateException("HMI screen geometry unavailable");
+            return screen;
+        } finally { call(context, "ungetService", reference); }
+    }
+
+    private static void monitorLoop(final long session, String status) {
+        while (session == generation) {
             try {
-                long pause = (pendingSince != 0L && !applied) ? 300L : 1500L;
-                Thread.sleep(pause);
-                runOnUi(new Runnable() {
-                    public void run() {
-                        try {
-                            boolean present = findByName(VIEW_NAME) != null;
-                            if (present && !applied) {
-                                long now = System.currentTimeMillis();
-                                if (pendingSince == 0L) {
-                                    pendingSince = now;
-                                } else if (now - pendingSince >= 500L) {
-                                    apply();
-                                    pendingSince = 0L;
-                                }
-                            } else if (!present && applied) {
-                                restore();
-                                pendingSince = 0L;
-                            } else if (!present) {
-                                pendingSince = 0L;
-                            }
-                        } catch (Throwable ignored) { }
+                ui(new Callable<Object>() {
+                    public Object call() throws Exception {
+                        if (session != generation) return null;
+                        Object root = screen();
+                        Object view = find(root, "CARLIFE_MAIN");
+                        if (applied && (view == null || root != appliedScreen || saved.get(0).node != view)) restore();
+                        if (view == null) pendingSince = 0;
+                        else if (!applied) {
+                            long now = System.nanoTime();
+                            if (pendingSince == 0) pendingSince = now;
+                            else if (now - pendingSince >= 500000000L) { apply(root, view); pendingSince = 0; }
+                        }
+                        return null;
                     }
                 });
-            } catch (Throwable ignored) { }
+                Thread.sleep(300);
+            } catch (InterruptedException stopped) { return; }
+            catch (Throwable error) {
+                try { writeStatus(status, "error=" + error.toString().replace('\n', ' ') + "\n"); }
+                catch (Exception ignored) { }
+                try { Thread.sleep(1500); } catch (InterruptedException stopped) { return; }
+            }
         }
     }
 
-    private static void runOnUi(Runnable r) throws Exception {
-        Method m = eventDispatcher.getClass().getMethod("invoke", Runnable.class);
-        m.setAccessible(true);
-        m.invoke(eventDispatcher, r);
-    }
-
-    private static synchronized void apply() {
-        try {
-            Object view = findByName(VIEW_NAME);
-            if (view == null) return;
-            if (applied) return;
-            savedObjs.clear();
-            savedBounds.clear();
-
-            // 侧栏：记录并隐藏
-            Object side = findByName(SIDEBAR_NAME);
-            if (side != null) {
-                sidebar = side;
-                call(side, "set_visible", Boolean.FALSE);
-            }
-
-            // 从 view 向上到 stage 的祖先链 + 其下 Canvas
-            List<Object> chain = new ArrayList<Object>();
-            Object cur = view;
-            for (int i = 0; cur != null && i < 64; i++) {
-                chain.add(cur);
-                String name = str(call(cur, "get_name"));
-                if ("ScreenAreaStage".equals(name)) break;
-                cur = call(cur, "getParent");
-            }
-            Object canvas = findUnder(view, "Canvas");
-            if (canvas != null) chain.add(canvas);
-
-            for (Object n : chain) {
-                int x = num(call(n, "get_x")), y = num(call(n, "get_y"));
-                int w = num(call(n, "get_width")), h = num(call(n, "get_height"));
-                savedObjs.add(n);
-                savedBounds.add(new int[]{x, y, w, h});
-                call(n, "set_x", Integer.valueOf(0));
-                call(n, "set_y", Integer.valueOf(0));
-                call(n, "set_width", Integer.valueOf(FULL_W));
-                call(n, "set_height", Integer.valueOf(FULL_H));
-            }
-            applied = true;
-        } catch (Throwable ignored) { }
-    }
-
-    private static synchronized void restore() {
-        try {
-            for (int i = savedObjs.size() - 1; i >= 0; i--) {
-                Object n = savedObjs.get(i);
-                int[] b = savedBounds.get(i);
-                call(n, "set_x", Integer.valueOf(b[0]));
-                call(n, "set_y", Integer.valueOf(b[1]));
-                call(n, "set_width", Integer.valueOf(b[2]));
-                call(n, "set_height", Integer.valueOf(b[3]));
-            }
-            if (sidebar != null) call(sidebar, "set_visible", Boolean.TRUE);
-            sidebar = null;
-            savedObjs.clear();
-            savedBounds.clear();
-            applied = false;
-        } catch (Throwable ignored) { }
-    }
-
-    private static Object findUnder(Object root, String name) {
-        ArrayDeque<Object> q = new ArrayDeque<Object>();
+    private static void apply(Object root, Object view) throws Exception {
+        if (!saved.isEmpty()) throw new IllegalStateException("Previous geometry restore is incomplete");
+        List<Bounds> pending = new ArrayList<Bounds>();
         IdentityHashMap<Object, Boolean> seen = new IdentityHashMap<Object, Boolean>();
-        q.add(root);
-        int guard = 0;
-        while (!q.isEmpty() && guard++ < 20000) {
-            Object n = q.poll();
-            if (n == null || seen.put(n, Boolean.TRUE) != null) continue;
-            String nm = null;
-            try { nm = str(call(n, "get_name")); } catch (Throwable t) { }
-            if (name.equals(nm)) return n;
-            if (n instanceof ContainerModel) {
-                WidgetModel[] kids = ((ContainerModel) n).getChildren();
-                if (kids != null) for (WidgetModel k : kids) q.add(k);
-            }
+        Object current = view, stage = null;
+        while (current != null && current != root && pending.size() < 64 && seen.put(current, Boolean.TRUE) == null) {
+            pending.add(new Bounds(current));
+            if ("ScreenAreaStage".equals(call(current, "get_name"))) { stage = current; break; }
+            current = call(current, "getParent");
         }
-        return null;
-    }
-
-    private static Object findByName(String name) {
+        if (stage == null) throw new IllegalStateException("CarLife is not inside ScreenAreaStage");
+        int offsetX = 0, offsetY = 0, depth = 0;
+        Object parent = call(stage, "getParent");
+        while (parent != root && parent != null && depth++ < 64) {
+            offsetX += number(parent, "get_x");
+            offsetY += number(parent, "get_y");
+            parent = call(parent, "getParent");
+        }
+        if (parent != root) throw new IllegalStateException("Stage does not belong to the active screen");
+        Object canvas = find(view, "Canvas");
+        if (canvas != null && !seen.containsKey(canvas)) pending.add(new Bounds(canvas));
+        Object side = find(root, "ScreenAreaMainBar");
+        boolean visible = side != null && Boolean.TRUE.equals(call(side, "is_visible"));
+        if (side != null) require(side, "set_visible", Boolean.FALSE);
+        int width = number(root, "get_width"), height = number(root, "get_height");
+        saved.addAll(pending);
+        sidebar = side;
+        sidebarVisible = visible;
+        appliedScreen = root;
         try {
-            Object bc = field("de.vw.mib.widgets.internal.ServiceManager", "bundleContext");
-            if (bc == null) bc = field("de.vw.mib.asl.framework.internal.framework.ServiceManager", "bundleContext");
-            if (bc == null) return null;
-            Object ref = call(bc, "getServiceReference", "de.vw.mib.desktop.DesktopManager");
-            if (ref == null) return null;
-            Object dm = call(bc, "getService", ref);
-            Object screen;
-            try { screen = call(dm, "getScreen"); } finally { try { call(bc, "ungetService", ref); } catch (Throwable ignored) { } }
-            if (screen == null) return null;
-            return findUnder(screen, name);
-        } catch (Throwable ignored) { }
-        return null;
+            if (sidebar != null) call(sidebar, "set_visible", Boolean.FALSE);
+            for (Bounds bounds : saved) bounds.set(bounds.node == stage ? -offsetX : 0,
+                                                  bounds.node == stage ? -offsetY : 0, width, height);
+            applied = true;
+        } catch (Exception error) {
+            try { restore(); } catch (Exception rollback) { error.addSuppressed(rollback); }
+            throw error;
+        }
     }
 
-    private static Object field(String cls, String name) throws Exception {
-        Class<?> c = Class.forName(cls, true, cl);
-        return c.getField(name).get(null);
+    private static void restore() throws Exception {
+        Exception failure = null;
+        for (int index = saved.size() - 1; index >= 0; index--) {
+            Bounds bounds = saved.get(index);
+            try { bounds.set(bounds.x, bounds.y, bounds.width, bounds.height); }
+            catch (Exception error) { failure = error; }
+        }
+        if (sidebar != null) try { call(sidebar, "set_visible", Boolean.valueOf(sidebarVisible)); }
+        catch (Exception error) { failure = error; }
+        if (failure != null) throw failure;
+        saved.clear(); sidebar = null; appliedScreen = null; applied = false; pendingSince = 0;
     }
 
-    private static Object call(Object target, String method, Object arg) throws Exception {
-        return call(target, method, new Object[]{arg});
-    }
-
-    private static Object call(Object target, String method) throws Exception {
-        return call(target, method, new Object[0]);
-    }
-
-    private static Object call(Object target, String method, Object[] args) throws Exception {
-        if (target == null) return null;
-        for (Method m : target.getClass().getMethods()) {
-            if (!m.getName().equals(method) || m.getParameterTypes().length != args.length) continue;
-            m.setAccessible(true);
-            return m.invoke(target, args);
+    private static Object find(Object root, String name) throws Exception {
+        ArrayDeque<Object> queue = new ArrayDeque<Object>();
+        IdentityHashMap<Object, Boolean> seen = new IdentityHashMap<Object, Boolean>();
+        queue.add(root);
+        for (int count = 0; !queue.isEmpty() && count < 20000; count++) {
+            Object node = queue.remove();
+            if (seen.put(node, Boolean.TRUE) != null) continue;
+            if (name.equals(call(node, "get_name"))) return node;
+            if (method(node, "getChildren", new Object[0]) == null) continue;
+            Object children = call(node, "getChildren");
+            if (children == null) continue;
+            if (children.getClass().isArray()) {
+                for (int i = 0; i < Array.getLength(children); i++) {
+                    Object child = Array.get(children, i);
+                    if (child != null) queue.add(child);
+                }
+            } else if (children instanceof Iterable<?>) {
+                for (Object child : (Iterable<?>) children) if (child != null) queue.add(child);
+            } else throw new IllegalStateException("Unsupported HMI children collection");
         }
         return null;
     }
 
-    private static String str(Object o) { return o == null ? "" : String.valueOf(o); }
-    private static int num(Object o) { return o instanceof Number ? ((Number) o).intValue() : 0; }
+    private static int number(Object node, String name) throws Exception { return ((Number) call(node, name)).intValue(); }
+
+    private static Method method(Object target, String name, Object[] args) {
+        if (target == null) return null;
+        for (Method method : target.getClass().getMethods()) {
+            Class<?>[] types = method.getParameterTypes();
+            if (!name.equals(method.getName()) || types.length != args.length) continue;
+            boolean matches = true;
+            for (int index = 0; index < types.length; index++) {
+                Class<?> type = types[index];
+                if (type == Integer.TYPE) type = Integer.class;
+                if (type == Boolean.TYPE) type = Boolean.class;
+                if (args[index] == null ? type.isPrimitive() : !type.isInstance(args[index])) matches = false;
+            }
+            if (matches) return method;
+        }
+        return null;
+    }
+
+    private static Method require(Object target, String name, Object... args) throws NoSuchMethodException {
+        Method found = method(target, name, args);
+        if (found == null) throw new NoSuchMethodException(name);
+        found.setAccessible(true);
+        return found;
+    }
+
+    private static Object call(Object target, String name, Object... args) throws Exception {
+        try { return require(target, name, args).invoke(target, args); }
+        catch (InvocationTargetException error) {
+            Throwable cause = error.getCause();
+            if (cause instanceof Exception) throw (Exception) cause;
+            throw error;
+        }
+    }
+
+    private static void writeStatus(String path, String content) throws Exception {
+        File output = new File(path), temporary = new File(path + ".new");
+        FileWriter writer = new FileWriter(temporary);
+        try { writer.write(content); } finally { writer.close(); }
+        if (!temporary.renameTo(output)) throw new IllegalStateException("Cannot replace agent status");
+    }
+
+    private static final class Bounds {
+        final Object node;
+        final int x, y, width, height;
+        Bounds(Object node) throws Exception {
+            this.node = node;
+            x = number(node, "get_x"); y = number(node, "get_y");
+            width = number(node, "get_width"); height = number(node, "get_height");
+            for (String setter : new String[]{"set_x", "set_y", "set_width", "set_height"}) require(node, setter, Integer.valueOf(0));
+        }
+        void set(int x, int y, int width, int height) throws Exception {
+            call(node, "set_x", Integer.valueOf(x)); call(node, "set_y", Integer.valueOf(y));
+            call(node, "set_width", Integer.valueOf(width)); call(node, "set_height", Integer.valueOf(height));
+        }
+    }
 }
