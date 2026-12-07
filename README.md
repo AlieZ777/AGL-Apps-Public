@@ -2,20 +2,7 @@
 
 这是面向 BetterMEB 用户的公开版插件仓库，提供灯光精灵、日夜自动模式和 N-SPORT 电子声浪。
 
-## 在 BetterMEB 中设置地址
-
-需要 **BetterMEB 3.2.0 或更新版本**。安装插件前，请先配置本仓库的应用来源：
-
-1. 打开 BetterMEB Web 管理界面，进入「应用商店 → 应用来源」。
-2. 在「添加目录 Release 地址」中填写下方地址，点击「添加来源」并启用。
-3. 返回应用商店，点击「刷新仓库目录」。
-4. 选择插件安装，再到已安装列表启动；需要随车机启动时，可在插件管理中开启自启。
-
-```text
-https://vw.nullying.com/repos/vw-id-headunit-lab/AGL-Apps-Public/releases/latest
-```
-
-上面是需要填写到 BetterMEB 的目录地址。[仓库主页](https://github.com/vw-id-headunit-lab/AGL-Apps-Public)用于浏览说明与源码，[Releases](https://github.com/vw-id-headunit-lab/AGL-Apps-Public/releases)提供安装包下载，也可在 BetterMEB Web 本地上传安装。
+[仓库主页](https://github.com/vw-id-headunit-lab/AGL-Apps-Public)用于浏览说明与源码，[Releases](https://github.com/vw-id-headunit-lab/AGL-Apps-Public/releases)提供安装包下载，可在 BetterMEB Web 本地上传安装。
 
 ## 插件
 
