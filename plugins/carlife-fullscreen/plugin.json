@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "apiVersion": 2,
   "id": "carlife-fullscreen",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "bettermeb",
   "author": {
     "name": "元宝"
@@ -13,9 +13,9 @@
     "2995",
     "3001"
   ],
-  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/carlife-fullscreen-0.1.1.tar.gz?ref=2d369a09a0867b3d5127d04f301cc19ad7e8c890",
-  "sha256": "e1312352e75bbf57b1ce3c635c34a544579416a6ada6d27d9930b003c7f89c6a",
-  "releaseAssetId": 841103043,
+  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/carlife-fullscreen-0.1.2.tar.gz?ref=28de167c2e80c6e53cc91c26e7102f420b3baccb",
+  "sha256": "b5c186b8484bff4d444e4e2d9842b5fdecf881f4ed2fbcb3b9fd559767946441",
+  "releaseAssetId": 844601023,
   "min_bettermeb_version": "3.2.6",
   "update_activation": "hmi_restart",
   "update_restart_reason": "更新后重启 HMI，清除旧版已加载的 Agent。"

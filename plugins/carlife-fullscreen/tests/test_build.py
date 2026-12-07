@@ -50,6 +50,9 @@ class FirmwareInputsTest(unittest.TestCase):
             arguments = [str(ROOT.parents[1] / "source" / version / profile["files"][key]["path"])
                          for version, profile in profiles.items() for key in ("hmi_jar", "osgi_jar")]
             subprocess.run([str(jdk / "bin/java"), "-cp", str(classes), "AgentHarness", *arguments], check=True, timeout=30)
+            for hmi, osgi in zip(arguments[::2], arguments[1::2]):
+                subprocess.run([str(jdk / "bin/java"), "-Xbootclasspath/a:" + os.pathsep.join((hmi, osgi)),
+                                "-cp", str(classes), "AgentHarness", "--bootstrap"], check=True, timeout=30)
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ def verify(path):
     if record["sources"] != sources:
         raise ValueError("Source provenance mismatch")
     for name, namespace, entrypoint, attribute in (
-        ("carlife-agent.jar", "carlife/plugin/fullscreen/v011/", "CarLifeAgent12", "Agent-Class"),
+        ("carlife-agent.jar", "carlife/plugin/fullscreen/v012/", "CarLifeAgent12", "Agent-Class"),
         ("attach-loader.jar", "carlife/loader/", "AttachLoader", "Main-Class"),
     ):
         raw = files["payload/" + name]

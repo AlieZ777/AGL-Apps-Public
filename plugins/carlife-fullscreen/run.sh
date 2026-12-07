@@ -36,6 +36,9 @@ while :; do
         last_start=$start
         printf '%s %s\n' "$pid" "$start" > "$TMP/session"
         printf 'READY\n' > "$TMP/ready"
+      elif grep -q '^error=' "$TMP/agent.status" 2>/dev/null; then
+        cat "$TMP/agent.status" >&2
+        exit 1
       fi
     elif grep -q '^error=' "$TMP/agent.status" 2>/dev/null; then
       cat "$TMP/agent.status" >&2

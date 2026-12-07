@@ -2,7 +2,7 @@
   "schema_version": 2,
   "id": "carlife-fullscreen",
   "name": "CarLife 全屏",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "supported_system_versions": [
     "2961",
     "2978",

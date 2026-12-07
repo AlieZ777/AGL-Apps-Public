@@ -80,7 +80,7 @@ def build(inputs, jdk, output):
                             "-cp", os.pathsep.join(map(str, classpath)), "-d", str(probe),
                             str(ROOT / "tests/java/FirmwareApiProbe.java")], check=True)
         for kind, target, attributes in (
-            ("agent", "carlife-agent.jar", "Agent-Class: carlife.plugin.fullscreen.v011.CarLifeAgent12\n"
+            ("agent", "carlife-agent.jar", "Agent-Class: carlife.plugin.fullscreen.v012.CarLifeAgent12\n"
              "Can-Redefine-Classes: false\nCan-Retransform-Classes: false\n"),
             ("loader", "attach-loader.jar", "Main-Class: carlife.loader.AttachLoader\n"),
         ):
