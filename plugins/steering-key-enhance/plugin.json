@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 2,
+  "apiVersion": 2,
+  "id": "steering-key-enhance",
+  "version": "1.0.0",
+  "type": "bettermeb",
+  "author": {
+    "name": "svw-skoda"
+  },
+  "supportedSystemVersions": [
+    "2995"
+  ]
+}
