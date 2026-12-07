@@ -18,5 +18,8 @@
   "releaseAssetId": 844601023,
   "min_bettermeb_version": "3.2.6",
   "update_activation": "hmi_restart",
-  "update_restart_reason": "更新后重启 HMI，清除旧版已加载的 Agent。"
+  "update_restart_reason": "更新后重启 HMI，清除旧版已加载的 Agent。",
+  "sponsor": {
+    "qr_code_url": "https://raw.githubusercontent.com/vw-id-headunit-lab/AGL-Apps-Public/main/plugins/carlife-fullscreen/assets/sponsor.jpg"
+  }
 }
