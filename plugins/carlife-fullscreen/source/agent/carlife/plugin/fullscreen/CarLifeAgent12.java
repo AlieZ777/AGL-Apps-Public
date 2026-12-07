@@ -1,4 +1,4 @@
-package carlife.plugin.fullscreen.v011;
+package carlife.plugin.fullscreen.v012;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -7,6 +7,8 @@ import java.lang.instrument.Instrumentation;
 import java.lang.reflect.Array;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.net.JarURLConnection;
+import java.net.URL;
 import java.security.MessageDigest;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -95,9 +97,7 @@ public final class CarLifeAgent12 {
         InputStream resource = CarLifeAgent12.class.getResourceAsStream("/META-INF/carlife-firmware.properties");
         if (resource == null) throw new IllegalStateException("Firmware profile resource missing");
         try { supported.load(resource); } finally { resource.close(); }
-        if (type.getProtectionDomain() == null || type.getProtectionDomain().getCodeSource() == null)
-            throw new IllegalStateException("Cannot identify HMI JAR");
-        File jar = new File(type.getProtectionDomain().getCodeSource().getLocation().toURI());
+        File jar = firmwareJar(type);
         if (!jar.isFile()) throw new IllegalStateException("HMI classes do not originate from a pinned JAR");
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         InputStream input = new java.io.FileInputStream(jar);
@@ -108,6 +108,22 @@ public final class CarLifeAgent12 {
         StringBuilder hex = new StringBuilder();
         for (byte value : digest.digest()) hex.append(String.format("%02x", value & 255));
         if (!supported.containsValue(hex.toString())) throw new IllegalStateException("Unsupported HMI JAR SHA-256: " + hex);
+    }
+
+    private static File firmwareJar(Class<?> type) throws Exception {
+        if (type.getProtectionDomain() != null && type.getProtectionDomain().getCodeSource() != null)
+            return new File(type.getProtectionDomain().getCodeSource().getLocation().toURI());
+        // Factory HMI classes can originate from -Xbootclasspath/a, where the
+        // CodeSource is null. Resolve this class's own JAR resource and apply
+        // the same complete-JAR digest check; never guess an installation path.
+        URL resource = type.getResource("/" + type.getName().replace('.', '/') + ".class");
+        if (resource != null && "jar".equals(resource.getProtocol())) {
+            JarURLConnection connection = (JarURLConnection) resource.openConnection();
+            connection.setUseCaches(false);
+            URL origin = connection.getJarFileURL();
+            if ("file".equals(origin.getProtocol())) return new File(origin.toURI());
+        }
+        throw new IllegalStateException("Cannot identify HMI JAR");
     }
 
     private static Object ui(Callable<Object> work) throws Exception {

@@ -45,3 +45,5 @@ PR 和 main 的 CI 自动上传 `carlife-fullscreen-multifirmware`，包含安�
 ## 作者
 
 元宝
+
+0.1.2 修复原厂启动类路径（`-Xbootclasspath/a`）加载 HMI 时 `CodeSource` 为空导致的启动失败；仍对实际类资源所在 JAR 完整校验 SHA-256。Agent 明确报错时立即记录日志并终止启动，不再静默等待 60 秒超时。

@@ -1,4 +1,4 @@
-import carlife.plugin.fullscreen.v011.CarLifeAgent12;
+import carlife.plugin.fullscreen.v012.CarLifeAgent12;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -47,6 +47,13 @@ public final class AgentHarness {
     static void restore()throws Exception{invoke("restore",new Class<?>[0]);}
     static void apply(Node root,Node view)throws Exception{invoke("apply",new Class<?>[]{Object.class,Object.class},root,view);}
     public static void main(String[] args)throws Exception {
+        if(args.length==1&&args[0].equals("--bootstrap")){
+            Class<?> manager=Class.forName("de.vw.mib.widgets.internal.ServiceManager",false,null);
+            check(manager.getProtectionDomain().getCodeSource()==null,"actual bootstrap class has no CodeSource");
+            invoke("verifyFirmware",new Class<?>[]{Class.class},manager);
+            System.out.println("Pinned bootstrap HMI JAR verification OK");
+            return;
+        }
         for(int[] resolution:new int[][]{{1560,700},{1920,860},{1280,720}}){
             Node screen=new Node("Screen",0,0,resolution[0],resolution[1]);
             Node sidebar=screen.add(new Node("ScreenAreaMainBar",0,0,240,resolution[1]));
