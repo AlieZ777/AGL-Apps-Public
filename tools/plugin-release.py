@@ -251,6 +251,7 @@ def build(package, output):
 
     args = {
         "http-gateway-patch": [],
+        "steering-key-enhance": [],
     }
     if firmware:
         args.update({
@@ -273,6 +274,10 @@ def build(package, output):
         run("sh", "-n", directory / "run.sh", directory / "cleanup.sh")
     if package.id == "nsport-studio":
         run(sys.executable, "-B", directory / "check.py", "--jdk", java)
+    if package.id == "steering-key-enhance":
+        run(sys.executable, "-B", "-m", "unittest", "discover", "-s", directory / "tests", "-v")
+        run("sh", "-n", directory / "run.sh", directory / "cleanup.sh", directory / "manager/manager.sh",
+            directory / "daemon/ptt-phone-daemon.sh", directory / "daemon/ok-media-daemon.sh")
     if package.id == "carlife-fullscreen":
         run(sys.executable, "-B", "-m", "unittest", "discover", "-s", directory / "tests", "-v")
         run("sh", "-n", directory / "run.sh", directory / "cleanup.sh", directory / "lifecycle.sh")
