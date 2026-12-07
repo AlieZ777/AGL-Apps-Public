@@ -24,6 +24,7 @@ https://vw.nullying.com/repos/vw-id-headunit-lab/AGL-Apps-Public/releases/latest
 | [灯光精灵 / SmartLight](plugins/smartlight-agl/docs/bettermeb.md) | 0.5.5 | 2995、3001 | 仪表导航转向联动 ID.Light，按车速提前提醒，并处理异常断电后遗留的灯带请求。 |
 | [日夜自动模式](plugins/auto-day-night/README.md) | 0.2.6 | 2995、3001（实验） | 跟随原厂日夜信号切换主题，默认 0.5 秒渐变、3 分钟自动切换间隔，可手动选择日间或夜间。 |
 | [N-SPORT 电子声浪](plugins/nsport-studio/README.md) | 1.0.6 | 2961、2995、3001（实验） | 五种发动机音色、Web 控制台与原生界面；默认关闭自启和播放。 |
+| [方向盘按键增强](plugins/steering-key-enhance/README.md) | 1.0.0 | 2995 | 语音键接听/挂断与语音助手选择，OK 键控制 CarLife 播放/暂停；默认关闭自启，BetterMEB 安装包实车待验。 |
 
 插件的具体操作、作者信息和验证范围见各自说明。3001 为实验适配，N-SPORT 实车音频仍待验证。
 
@@ -38,6 +39,7 @@ https://vw.nullying.com/repos/vw-id-headunit-lab/AGL-Apps-Public/releases/latest
 - SmartLight：`plugins/smartlight-agl/deploy/plugins/smartlight-agl/manifest.json`。
 - 日夜自动模式：`plugins/auto-day-night/manifest.json`。
 - N-SPORT：`plugins/nsport-studio/manifest.json`。
+- 方向盘按键增强：`plugins/steering-key-enhance/manifest.json`。
 
 安装包保存在独立的 `package-assets` 分支，下载描述绑定固定提交及真实 SHA-256。目录 `catalog-vN` 包含 `catalog.tsv`、`index.json`、`catalog-release.json`、`catalog-snapshot.tar.gz` 和 `SHA256SUMS`，标签指向无源码祖先的 `catalog-assets` 分支。发布配置见 [catalog-publish.json](catalog-publish.json)。已发布版本的安装包不覆盖。
 
@@ -50,6 +52,7 @@ git lfs pull
 python3 tools/plugin-release.py check-catalog
 python3 -B tools/test-plugin-release.py
 python3 -B tools/test-catalog-release.py
+python3 -B -m unittest discover -s plugins/steering-key-enhance/tests -v
 python3 -B tools/test-release-protection.py
 python3 -B tools/check-daynight.py --inputs source --jdk /path/to/jdk21
 python3 -B plugins/nsport-studio/check.py --jdk /path/to/jdk21 --panel

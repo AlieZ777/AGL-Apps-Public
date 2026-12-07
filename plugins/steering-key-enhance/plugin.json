@@ -9,5 +9,8 @@
   },
   "supportedSystemVersions": [
     "2995"
-  ]
+  ],
+  "sha256": "1c1e7fd8f161fad1364d11d711b67950126717a089adff61a1ca9235f70d6c4f",
+  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/steering-key-enhance-1.0.0.tar.gz?ref=c64ff21e39a2dbb490cb9d01e0713067ca00f530",
+  "releaseAssetId": 844659534
 }

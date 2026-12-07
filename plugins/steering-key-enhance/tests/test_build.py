@@ -2,6 +2,8 @@
 """Package and rule checks for steering-key-enhance."""
 
 import importlib.util
+import hashlib
+import io
 import json
 from pathlib import Path
 import shutil
@@ -10,6 +12,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 PLUGIN = HERE.parent
@@ -23,6 +26,7 @@ FILES = ("manifest.json", "run.sh", "cleanup.sh", "manager/manager.sh",
 def load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -56,13 +60,13 @@ class SteeringKeyPackageTest(unittest.TestCase):
         again = Path(self.temp.name) / "again"
         self.assertEqual(self.data, self.build.build(again).read_bytes())
         sidecar = self.archive.with_name(self.archive.name + ".sha256").read_text(encoding="ascii")
-        self.assertEqual(sidecar.split(), ["%s" % __import__("hashlib").sha256(self.data).hexdigest(), self.archive.name])
+        self.assertEqual(sidecar.split(), ["%s" % hashlib.sha256(self.data).hexdigest(), self.archive.name])
 
     def test_archive_layout_and_modes(self):
         self.assertEqual(set(self.members), set(FILES))
         for name, member in self.members.items():
             self.assertTrue(member.isfile(), name)
-            self.assertFalse(Path(name).is_absolute() and name.startswith("/"))
+            self.assertFalse(Path(name).is_absolute())
             self.assertNotIn("..", Path(name).parts)
             self.assertEqual(member.mode, 0o755 if name.endswith(".sh") else 0o644, name)
         self.assertLessEqual(len(self.data), 32 << 20)
@@ -79,13 +83,16 @@ class SteeringKeyPackageTest(unittest.TestCase):
         row = self.row()
         self.assertEqual(len(row), 7)
         self.assertEqual(manifest["id"], descriptor["id"])
-        self.assertEqual(manifest["version"], descriptor["version"])
-        self.assertEqual(manifest["version"], row[3])
-        self.assertEqual(set(manifest["supported_system_versions"]), set(descriptor["supportedSystemVersions"]))
+        self.assertEqual(descriptor["version"], row[3])
+        release = load("plugin_release", ROOT / "tools/plugin-release.py")
+        self.assertGreaterEqual(release.version_parts(manifest["version"]), release.version_parts(descriptor["version"]))
+        if manifest["version"] == descriptor["version"]:
+            self.assertEqual(set(manifest["supported_system_versions"]), set(descriptor["supportedSystemVersions"]))
         self.assertFalse(manifest["autostart"])
         self.assertEqual(manifest["entrypoint"], "run.sh")
         self.assertEqual(manifest["cleanup_entrypoint"], "cleanup.sh")
-        packaged = json.loads(tarfile.open(self.archive, mode="r:gz").extractfile("manifest.json").read().decode("utf-8"))
+        with tarfile.open(self.archive, mode="r:gz") as archive:
+            packaged = json.load(archive.extractfile("manifest.json"))
         self.assertEqual(packaged, manifest)
 
     def test_repository_rules_accept_the_package(self):
@@ -94,13 +101,68 @@ class SteeringKeyPackageTest(unittest.TestCase):
             self.skipTest("run inside the AGL-Apps-Public checkout")
         release = load("plugin_release", tools)
         row = self.row()
-        # The release workflow pins the digest of the built package before it
-        # publishes; validate the archive the same way once the digest is pinned.
         descriptor = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
-        descriptor["sha256"] = __import__("hashlib").sha256(self.data).hexdigest()
         package = release.Package(row, PLUGIN / "plugin.json", descriptor,
                                   json.loads((PLUGIN / "manifest.json").read_text(encoding="utf-8")))
         release.Package.validate_archive(package, self.data)
+
+    def test_verifier_accepts_the_installable_package(self):
+        verifier = load("ske_verify", PLUGIN / "verify_package.py")
+        verifier.verify(self.archive)
+
+    def test_verifier_rejects_bad_checksum_and_runtime_changes(self):
+        verifier = load("ske_verify", PLUGIN / "verify_package.py")
+        output = Path(self.temp.name) / "verification"
+        output.mkdir(exist_ok=True)
+        archive = output / self.archive.name
+        archive.write_bytes(self.data)
+        sidecar = archive.with_name(archive.name + ".sha256")
+        sidecar.write_text("incorrect checksum\n")
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            verifier.verify(archive)
+        for change, message in (("missing", "Unexpected package files"),
+                                ("duplicate", "Unexpected package files"),
+                                ("mode", "Incorrect permissions"),
+                                ("content", "differs from source")):
+            with self.subTest(change=change):
+                with tarfile.open(archive, mode="w:gz") as tar:
+                    for name in FILES:
+                        if change == "missing" and name == "run.sh":
+                            continue
+                        raw = (PLUGIN / name).read_bytes()
+                        if change == "content" and name == "run.sh":
+                            raw += b"# changed\n"
+                        member = tarfile.TarInfo(name)
+                        member.size = len(raw)
+                        member.mode = 0o755 if name.endswith(".sh") else 0o644
+                        if change == "mode" and name == "run.sh":
+                            member.mode = 0o644
+                        tar.addfile(member, io.BytesIO(raw))
+                        if change == "duplicate" and name == "run.sh":
+                            tar.addfile(member, io.BytesIO(raw))
+                sidecar.write_text(f"{hashlib.sha256(archive.read_bytes()).hexdigest()}  {archive.name}\n")
+                with self.assertRaisesRegex(ValueError, message):
+                    verifier.verify(archive)
+
+    def test_next_manifest_version_keeps_the_published_catalog_valid(self):
+        release = load("plugin_release", ROOT / "tools/plugin-release.py")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / "plugins/steering-key-enhance"
+            directory.mkdir(parents=True)
+            descriptor = json.loads((PLUGIN / "plugin.json").read_text())
+            manifest = json.loads((PLUGIN / "manifest.json").read_text())
+            next_version = list(map(int, manifest["version"].split(".")))
+            next_version[-1] += 1
+            manifest["version"] = ".".join(map(str, next_version))
+            (directory / "plugin.json").write_text(json.dumps(descriptor))
+            (directory / "manifest.json").write_text(json.dumps(manifest))
+            (root / "catalog.tsv").write_text("hmi-plugin-catalog-v1\n" + "\t".join(self.row()) + "\n")
+            with patch.object(release, "ROOT", root):
+                _, packages = release.catalog()
+            package, = packages
+            self.assertTrue(package.pending)
+            self.assertEqual(package.filename, f"steering-key-enhance-{manifest['version']}.tar.gz")
 
     def test_switches_and_shell_syntax(self):
         if not shutil.which("sh"):
