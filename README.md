@@ -12,7 +12,7 @@
 4. 选择插件安装，再到已安装列表启动；需要随车机启动时，可在插件管理中开启自启。
 
 ```text
-https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/releases/latest
+https://vw.nullying.com/repos/vw-id-headunit-lab/AGL-Apps-Public/releases/latest
 ```
 
 上面是需要填写到 BetterMEB 的目录地址。[仓库主页](https://github.com/vw-id-headunit-lab/AGL-Apps-Public)用于浏览说明与源码，[Releases](https://github.com/vw-id-headunit-lab/AGL-Apps-Public/releases)提供安装包下载，也可在 BetterMEB Web 本地上传安装。

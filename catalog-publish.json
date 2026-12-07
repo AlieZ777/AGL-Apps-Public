@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "initial_catalog_version": 3,
-  "api_base_url": "https://api.github.com",
-  "assets_base_url": "https://release-assets.githubusercontent.com",
+  "api_base_url": "https://vw.nullying.com",
+  "assets_base_url": "https://assets.nullying.com",
   "min_bettermeb_version": "3.2.0"
 }
