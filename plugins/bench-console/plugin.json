@@ -1,0 +1,16 @@
+{
+  "manifestVersion": 2,
+  "apiVersion": 2,
+  "id": "bench-console",
+  "version": "1.0.2",
+  "type": "bettermeb",
+  "author": {
+    "name": "Kingman"
+  },
+  "supportedSystemVersions": [
+    "3001"
+  ],
+  "downloadUrl": "",
+  "sha256": "107a90e99a5e4abefb764ec8d14d89a6ce486a1cfc0382b11870fb000c01548e",
+  "releaseAssetId": 0
+}

@@ -251,6 +251,7 @@ def build(package, output):
 
     args = {
         "http-gateway-patch": [],
+        "bench-console": [],
         "steering-key-enhance": [],
     }
     if firmware:
