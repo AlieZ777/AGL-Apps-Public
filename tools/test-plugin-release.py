@@ -285,6 +285,73 @@ class CarLifeReleaseTest(unittest.TestCase):
                              release.checksum(hashlib.sha256(archive.read_bytes()).hexdigest(), archive.name))
 
 
+class SteeringKeyReleaseTest(unittest.TestCase):
+    def test_bumped_version_builds_without_firmware_and_publishes_catalog(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / "plugins/steering-key-enhance"
+            directory.mkdir(parents=True)
+            row = ["steering-key-enhance", "方向盘按键增强", "操作增强", "1.0.0", "box", "方向盘按键", "支持2995"]
+            manifest = {"id": row[0], "version": "1.0.1", "supported_system_versions": ["2995"]}
+            descriptor = {"id": row[0], "version": "1.0.0", "type": "bettermeb", "supportedSystemVersions": ["2995"]}
+            (directory / "manifest.json").write_text(json.dumps(manifest))
+            (directory / "plugin.json").write_text(json.dumps(descriptor))
+            (root / "catalog.tsv").write_text("hmi-plugin-catalog-v1\n" + "\t".join(row) + "\n")
+            with patch.object(release, "ROOT", root):
+                _, packages = release.catalog()
+            package, = packages
+            descriptor = package.descriptor
+            row = package.row
+            with patch.dict(os.environ, {"AGL_FIRMWARE_ROOT": "", "JAVA_HOME": ""}), \
+                    patch.object(release, "run") as run:
+                built = release.build(package, root / "output")
+            commands = [call.args for call in run.call_args_list]
+            self.assertEqual(commands[0][1:5], ("-B", "-m", "unittest", "discover"))
+            scripts = ("run.sh", "cleanup.sh", "manager/manager.sh",
+                       "daemon/ptt-phone-daemon.sh", "daemon/ok-media-daemon.sh")
+            self.assertEqual(commands[1:6], [("sh", "-n", directory / name) for name in scripts])
+            self.assertEqual(commands[6][1], directory / "build.py")
+            self.assertEqual(commands[7][1:], ("-B", directory / "verify_package.py", built))
+            self.assertEqual(built.name, "steering-key-enhance-1.0.1.tar.gz")
+            self.assertNotIn(package.id, release.HOSTED_FIRMWARE_PLUGINS | release.SELF_HOSTED_PLUGINS)
+            with patch.object(release, "catalog", return_value=([row], packages)):
+                self.assertFalse(release.needs_hosted_firmware())
+            archive = root / package.filename
+            with tarfile.open(archive, "w:gz") as tar:
+                raw = json.dumps(manifest).encode()
+                member = tarfile.TarInfo("manifest.json")
+                member.size = len(raw)
+                tar.addfile(member, io.BytesIO(raw))
+            output = root / "artifacts"
+            with patch.object(release, "catalog", return_value=([row], packages)), \
+                    patch.object(release, "releases", return_value={}), \
+                    patch.object(release, "git_has", return_value=False), \
+                    patch.object(release, "build", return_value=archive) as build, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                release.prepare("test/fixture", output, "hosted")
+            build.assert_called_once()
+            digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+            with patch.object(release, "ROOT", root), \
+                    patch.object(release, "catalog", return_value=([row], packages)), \
+                    patch.object(release, "releases", return_value={}), \
+                    patch.object(release, "git_has", return_value=False), \
+                    patch.object(release, "git_text", side_effect=["a" * 40, "a" * 40, "a" * 40, "c" * 40]), \
+                    patch.object(release, "git", return_value=archive.read_bytes()), \
+                    patch.object(release, "store_packages", return_value="c" * 40) as store, \
+                    patch.object(release, "publish_release", return_value=456) as publish, \
+                    patch.object(release, "run"), contextlib.redirect_stdout(io.StringIO()):
+                release.publish("test/fixture", output, "main")
+            store.assert_called_once()
+            publish.assert_called_once()
+            self.assertEqual(descriptor["version"], "1.0.1")
+            self.assertEqual(row[3], "1.0.1")
+            self.assertEqual(descriptor["supportedSystemVersions"], ["2995"])
+            self.assertEqual(descriptor["releaseAssetId"], 456)
+            self.assertEqual(descriptor["sha256"], digest)
+            self.assertEqual(descriptor["downloadUrl"],
+                             "https://api.github.com/repos/test/fixture/contents/packages/" + archive.name + "?ref=" + "c" * 40)
+
+
 class ReferencedReleaseTest(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
