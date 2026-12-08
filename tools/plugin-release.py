@@ -252,6 +252,7 @@ def build(package, output):
     args = {
         "http-gateway-patch": [],
         "steering-key-enhance": [],
+        "carlife-autoconnect": [],
     }
     if firmware:
         args.update({
@@ -281,6 +282,10 @@ def build(package, output):
     if package.id == "carlife-fullscreen":
         run(sys.executable, "-B", "-m", "unittest", "discover", "-s", directory / "tests", "-v")
         run("sh", "-n", directory / "run.sh", directory / "cleanup.sh", directory / "lifecycle.sh")
+    if package.id == "carlife-autoconnect":
+        run(sys.executable, "-B", "-m", "unittest", "discover", "-s", directory / "tests", "-v")
+        for name in ("run.sh", "cleanup.sh", "bin/manager", "bin/watcher", "bin/process"):
+            run("sh", "-n", directory / name)
     work = output / "build"
     run(sys.executable, directory / "build.py", *args[package.id], "--output", work)
     if package.id == "auto-day-night":
@@ -292,7 +297,7 @@ def build(package, output):
     if package.id == "ble-tpms":
         run(sys.executable, directory / "tools/verify_package.py", work / package.filename,
             "--report", work / "package-verification.json")
-    if package.id in {"carlife-fullscreen", "steering-key-enhance"}:
+    if package.id in {"carlife-fullscreen", "steering-key-enhance", "carlife-autoconnect"}:
         run(sys.executable, "-B", directory / "verify_package.py", work / package.filename)
     return work / package.filename
 
