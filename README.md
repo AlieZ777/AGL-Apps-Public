@@ -12,6 +12,7 @@
 | [日夜自动模式](plugins/auto-day-night/README.md) | 0.2.6 | 2995、3001（实验） | 跟随原厂日夜信号切换主题，默认 0.5 秒渐变、3 分钟自动切换间隔，可手动选择日间或夜间。 |
 | [N-SPORT 电子声浪](plugins/nsport-studio/README.md) | 1.0.6 | 2961、2995、3001（实验） | 五种发动机音色、Web 控制台与原生界面；默认关闭自启和播放。 |
 | [方向盘按键增强](plugins/steering-key-enhance/README.md) | 1.0.0 | 2995 | 语音键接听/挂断与语音助手选择，OK 键控制 CarLife 播放/暂停；默认关闭自启，BetterMEB 安装包实车待验。 |
+| [控制台](plugins/bench-console/README.md) | 1.0.2 | 3001 | 原厂应用网格中的终端入口，支持 USB 键盘执行命令和回显。 |
 | [OK 触摸重置里程](plugins/ok-trip-reset/README.md) | 0.1.0 | 2995 | 轻触 OK 后抬手，清零小仪表当前显示的「自启动起」或「累计」。保留原厂短按，默认关闭自启。 |
 
 插件的具体操作、作者信息和验证范围见各自说明。3001 为实验适配，N-SPORT 实车音频仍待验证。
@@ -20,7 +21,7 @@
 
 完整开发约定见 [开发文档](docs/README.md)及[插件开发规则](docs/PLUGIN-DEVELOPMENT.md)，包含受管生命周期、原生 HMI 页面、固件适配、测试与发布要求。
 
-发布入口是七列 [catalog.tsv](catalog.tsv) 和 `plugins/<id>/plugin.json`。插件保留源码、作者信息及各自许可证。[自动构建流程](.github/workflows/auto-day-night.yml)执行目录与发布工具检查、Go race/vet、Java/Python 回归及 N-SPORT Web 测试，生成 Linux ARM64 安装包。`main` 上的发布会同步生成 V2 目录 Release。
+发布入口是七列 [catalog.tsv](catalog.tsv) 和 `plugins/<id>/plugin.json`。插件保留源码、作者信息及各自许可证。[自动构建流程](.github/workflows/plugin-release.yml)执行目录与发布工具检查、Go race/vet、Java/Python 回归及 N-SPORT Web 测试，生成 Linux ARM64 安装包。`main` 上的发布会同步生成 V2 目录 Release。
 
 后续发布新插件版本时，提升相应运行清单的版本：
 
@@ -28,6 +29,7 @@
 - 日夜自动模式：`plugins/auto-day-night/manifest.json`。
 - N-SPORT：`plugins/nsport-studio/manifest.json`。
 - 方向盘按键增强：`plugins/steering-key-enhance/manifest.json`。
+- 控制台：`plugins/bench-console/manifest.json`。
 - OK 触摸重置里程：`plugins/ok-trip-reset/manifest.json`。
 
 安装包保存在独立的 `package-assets` 分支，下载描述绑定固定提交及真实 SHA-256。目录 `catalog-vN` 包含 `catalog.tsv`、`index.json`、`catalog-release.json`、`catalog-snapshot.tar.gz` 和 `SHA256SUMS`，标签指向无源码祖先的 `catalog-assets` 分支。发布配置见 [catalog-publish.json](catalog-publish.json)。已发布版本的安装包不覆盖。

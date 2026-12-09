@@ -1,0 +1,16 @@
+{
+  "manifestVersion": 2,
+  "apiVersion": 2,
+  "id": "bench-console",
+  "version": "1.0.2",
+  "type": "bettermeb",
+  "author": {
+    "name": "Kingman"
+  },
+  "supportedSystemVersions": [
+    "3001"
+  ],
+  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/bench-console-1.0.2.tar.gz?ref=1985449e10d95822b2dde609cfd81e5bc79a79ae",
+  "sha256": "01b23cfeb11f16dffa33e97e5c768bfbacb5fcc4bfe6004e3eaeb884bcb7980d",
+  "releaseAssetId": 853608170
+}
