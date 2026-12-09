@@ -12,6 +12,8 @@
 ```text
 plugins/favw-tencent-mycar-fix/
   manifest.json        受管运行清单（daemon / 3001 / 默认关闭自启）
+  plugin.json          商店下载描述（固定提交、SHA-256 与真实 Release 附件）
+  catalog-entry.json   首发实验性预发布标记
   run.sh               exec manager/manager.sh serve
   cleanup.sh           exec manager/manager.sh cleanup
   manager/common.sh    路径、摘要常量与共用校验
@@ -22,7 +24,7 @@ plugins/favw-tencent-mycar-fix/
   bin/UPX-LICENSE      GPL-2.0-or-later 许可证与 COPYING
   build.py             确定性 tar.gz
   verify_package.py    条目、权限、摘要校验
-  tests/               11 项结构与补丁契约回归
+  tests/               12 项结构、shell 语法与补丁契约回归
   README.md            适用范围、安装、回退、风险、许可
 ```
 
@@ -30,14 +32,16 @@ plugins/favw-tencent-mycar-fix/
 
 ## 本地验证
 
-- `build.py` → `favw-tencent-mycar-fix-0.1.0.tar.gz`，SHA-256 `dbf6d903760fdb209cbecf9a21ec25f870e42a6737ee06f5d64add8f15290d4a`。
+- `build.py` → `favw-tencent-mycar-fix-0.1.0.tar.gz`，最终包摘要写入同名 `.sha256` 文件。
 - `verify_package.py`：12 个条目、权限、逐文件内容与摘要通过。
-- `unittest`：11 项通过（清单字段、POSIX 换行、补丁与摘要常量、`bin/upx` 固定摘要与 AArch64 ELF 头、两次构建字节一致、运行目录名）。
-- `sh -n` 与 `tools/test-plugin-release.py` 需要 POSIX shell / git，本地没跑，交给 CI。
+- `unittest`：12 项通过（清单字段、逐文件 shell 语法、POSIX 换行、补丁与摘要常量、`bin/upx` 固定摘要与 AArch64 ELF 头、两次构建字节一致、运行目录名）。
+- `tools/test-plugin-release.py` 覆盖共享发布器：模拟提升到 `0.1.1` 后，不依赖固件或 JDK，执行测试、逐文件 shell 检查、构建与包校验，并生成摘要。
 
 ## 发布说明
 
-本 PR 先提交插件源码与 CI 接线。`catalog.tsv` 的目录行和 `plugin.json` 需要指向真实的首次发布包，只能在包生成后填写（与 #9 的处理一致），所以 CI 目前会报 `plugin is missing from catalog.tsv`。首次发布怎么生成由维护者决定，我这边随时可以按指定方式回填。
+`catalog.tsv` 与 `plugin.json` 同步登记 `0.1.0`，下载描述绑定 `package-assets` 的固定提交、安装包真实 SHA-256 和经过校验的 Release 附件 ID；首发标记为实验性预发布。
+
+PR 的 Actions 只测试、构建、校验并上传临时产物，`publish` 任务跳过。合并后的 `main` 发布流程会生成商店目录；后续只需提升 `manifest.json` 版本，共享发布器便会自动测试、打包、发布并更新目录。
 
 ## 验证范围
 

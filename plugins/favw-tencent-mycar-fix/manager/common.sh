@@ -52,11 +52,11 @@ require_readonly_mount() {
     esac
 }
 
-link_target() { readlink "$SELECTOR" 2>/dev/null || : }
+link_target() { readlink "$SELECTOR" 2>/dev/null || :; }
 
-navi_pid() { systemctl show naviengine.service -p MainPID --value 2>/dev/null || : }
+navi_pid() { systemctl show naviengine.service -p MainPID --value 2>/dev/null || :; }
 
-navi_exe() { readlink "/proc/$1/exe" 2>/dev/null || : }
+navi_exe() { readlink "/proc/$1/exe" 2>/dev/null || :; }
 
 marker_of() {
     [ -f "$1/.favw-popup-r1" ] && [ ! -L "$1/.favw-popup-r1" ] || return 1

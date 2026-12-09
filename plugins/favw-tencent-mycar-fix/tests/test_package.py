@@ -54,6 +54,14 @@ class ManifestTest(unittest.TestCase):
 
 
 class ScriptTest(unittest.TestCase):
+    def test_shell_scripts_parse(self):
+        for name in SHELL_SCRIPTS:
+            with self.subTest(script=name):
+                result = subprocess.run(
+                    ["sh", "-n", str(ROOT / name)], capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_shell_scripts_are_posix_text(self):
         for name in SHELL_SCRIPTS:
             data = (ROOT / name).read_bytes()
