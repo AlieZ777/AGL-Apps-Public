@@ -10,7 +10,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 系统版本 | `3001`，**仅 3001.01**（HMI `EVENT_3001.01_251202/build_icas3cn/`） |
+| 系统版本 | **仅 3001.01**（HMI `EVENT_3001.01_251202/build_icas3cn/`） |
 | 车型 | **一汽大众 ID 系列**；实车验证为 ID.4 CROZZ |
 | 架构 | ARM64 |
 | 前置条件 | 车机已 root；`naviengine.service` 与 `vw-hmi.service` 正常运行 |
