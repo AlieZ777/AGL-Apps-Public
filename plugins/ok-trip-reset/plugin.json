@@ -10,7 +10,7 @@
   "supportedSystemVersions": [
     "2995"
   ],
-  "sha256": "a1eaee25e228289292114ff4338ec8522be40553f82c448585509caf3ea28a70",
-  "downloadUrl": "https://api.github.com/repos/jackyyc/AGL-Apps-Public/contents/packages/ok-trip-reset-0.1.0.tar.gz?ref=8aef74ec4b046c5899afac56af01be12ff2c71ce",
-  "releaseAssetId": 849087498
+  "sha256": "6de1be31a5cd4c0c68ef35b31d975053ed3523461d8bcaee5962d3286ec6ddb2",
+  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/ok-trip-reset-0.1.0.tar.gz?ref=66278e72e4f85b2d993053bf06b119e0a4fe8828",
+  "releaseAssetId": 853526593
 }
