@@ -1,76 +1,57 @@
-# 腾讯我的车定位弹窗修复（favw-tencent-mycar-fix）
+## 变更
 
-修复一汽大众 ID 系列软件版本 3001.01 上「微信发送地点后车机不弹窗」的问题：车机收到微信来源的坐标和地点（接口返回 `HTTP 201`），但导航界面在 `CCellLib_Popup::DealPOISendToCar` 里只允许厂商编号 `4`（上汽大众）构造弹窗，一汽大众车机报告的是 `5`，地点在弹窗提交前就被丢弃。
+新增 BetterMEB 进程插件 `favw-tencent-mycar-fix` 0.1.0，修复一汽大众 ID 系列软件版本 3001.01 上「微信发送地点后车机不弹窗」。作者 AlieZ777，原始项目 [favw-3001-tencentmycar-fix](https://github.com/AlieZ777/favw-3001-tencentmycar-fix)。
 
-插件在车机上把原厂 `MXNavi` 解包、把厂商判断改成同时接受 `4` 和 `5`，再把 `/data/lge/navi/navicore` 指向带修正版程序的目录。原厂分区只读文件不改动，停止插件或卸载时链接切回原厂并清理修复目录。
-
-插件 ID 使用 `favw-` 前缀（FAW），只面向一汽大众 ID 系列。
-
-## 适用范围
-
-| 项目 | 值 |
-| --- | --- |
-| 系统版本 | **仅 3001.01**（HMI `EVENT_3001.01_251202/build_icas3cn/`） |
-| 车型 | **一汽大众 ID 系列**；实车验证为 ID.4 CROZZ |
-| 架构 | ARM64 |
-| 前置条件 | 车机已 root；`naviengine.service` 与 `vw-hmi.service` 正常运行 |
-| 作者 | AlieZ777，原始项目 [favw-3001-tencentmycar-fix](https://github.com/AlieZ777/favw-3001-tencentmycar-fix) |
-| 默认自启 | 关闭。**停止插件即恢复原厂**，需要修复持续生效时请在插件管理里开启自启 |
-
-安装前会核对固件标记、三项原厂组件摘要和只读挂载，任一不符即停止；上汽大众车型、3001 的其他 HMI 变体及其它系统版本均未验证。
-
-## 安装后会发生什么
-
-1. 校验固件标记、`MXNavi`、`libMXProtocol.so`、`libSDKBusinessIF.so` 的 SHA-256 和只读挂载。
-2. 用插件自带的 UPX 5.3.1（Linux ARM64）把原厂 `MXNavi` 解包到新文件，改写 `0x789FAC` 处 20 字节的厂商判断，使微信分支同时放行 `4` 和 `5`。
-3. 在 `/data/lge/navi/favw-3001-tencentmycar-fix/` 生成运行目录：`payload/MXNavi` 为修正版，`MXNavi/` 内是启动脚本和指向原厂配置、动态库的链接，另存原厂链接备份 `navicore.target` 及其 SHA-256。
-4. 把 `/data/lge/navi/navicore` 原子切换到该目录并重启 `naviengine.service`；95 秒内修正版未起来则由 systemd 定时器自动回退原厂。
-5. 确认运行中的进程确实指向 `payload/MXNavi` 后才写 `ready`。
-
-停止插件或卸载时反向执行：链接切回 `/lge/app_ro/navi/naviengine/package/vw/cn`，确认导航以原厂程序运行后删除修复目录。
-
-## 使用
-
-1. 在 BetterMEB 中安装本插件，默认不会自启。
-2. 在插件管理里手动启动，等待就绪（首次启动约 30–60 秒，期间导航服务会重启）。
-3. 用微信发送一个地点，车机应弹出「收到来自微信的目的地」确认框；官方 App 的收点路径不受影响。
-4. 需要回退时停止插件；停止后 `/data/lge/navi/navicore` 指回原厂，微信弹窗重新受原厂厂商判断控制。
-
-插件运行期间会每 10 秒核对一次运行状态，发现修正版不在运行时最多重装 3 次，仍失败则退出并由宿主记录失败。
-
-## 风险与限制
-
-- 需要 root 且会重启导航服务：启动、停止插件时导航会短暂不可用。
-- 修正版由原厂二进制派生，`payload/MXNavi` 仍属原权利人；插件包内不包含任何原厂文件。
-- 卸载插件不会自动回退到原厂以外的状态：若 `cleanup.sh` 报 `FAILED`，说明原厂程序未确认恢复，修复目录会保留供排查，需人工介入。
-- 已验证范围：**一汽大众 ID.4 CROZZ 实车（软件版本 3001.01）**，微信与官方 App 分别弹窗，整机重启后复测通过；恢复后导航链接与运行进程均指回原厂。其它固件、长时间运行和休眠未验证。
+- 根因：车机收到微信地点后返回 `HTTP 201`，但导航界面在 `CCellLib_Popup::DealPOISendToCar` 的微信分支只放行厂商编号 `4`（上汽大众），一汽大众车机是 `5`，弹窗在构造前退出；官方 App 走通用分支所以正常。
+- 做法：核对 3001.01 固件标记与三项原厂组件摘要及只读挂载，用内置 UPX 5.3.1 解包原厂 `MXNavi`，改写 `0x789FAC` 处使微信分支同时接受 `4` 和 `5`，再把 `/data/lge/navi/navicore` 原子切到 `/data/lge/navi/favw-3001-tencentmycar-fix` 并重启导航；95 秒内修正版没起来会自动回退原厂。
+- 受管生命周期：`run.sh` 安装后写 `ready`，每 10 秒巡检，状态丢失最多重装 3 次；停止插件即恢复原厂；`cleanup.sh` 独立恢复并写 `CLEAN` / `FAILED`。默认关闭自启。
+- 工作流新增 `favw-tencent-mycar-fix` job（测试、`sh -n`、打包、包校验、上传产物），并加入 `publish` 的 `needs`。
 
 ## 目录
 
 ```text
 plugins/favw-tencent-mycar-fix/
-  manifest.json        受管运行清单（daemon，3001，默认关闭自启）
+  manifest.json        受管运行清单（daemon / 3001 / 默认关闭自启）
   run.sh               exec manager/manager.sh serve
   cleanup.sh           exec manager/manager.sh cleanup
-  manager/common.sh    路径、摘要常量与共用的校验函数
-  manager/install.sh   解包、打补丁、切换链接、等待修正版起来（含自动回退）
-  manager/restore.sh   切回原厂、确认运行、清理修复目录（幂等）
-  manager/manager.sh   受管生命周期：serve / cleanup
-  bin/upx              UPX 5.3.1 Linux ARM64 解包器
-  bin/UPX-LICENSE      UPX 许可证（GPL-2.0-or-later）
-  build.py             生成确定性 tar.gz 运行包
-  verify_package.py    运行包条目、权限、摘要校验
-  tests/               结构与补丁契约回归
+  manager/common.sh    路径、摘要常量与共用校验
+  manager/install.sh   解包、打补丁、切链、等待启动（含自动回退）
+  manager/restore.sh   切回原厂并清理（幂等）
+  manager/manager.sh   受管生命周期 serve / cleanup
+  bin/upx              UPX 5.3.1 Linux ARM64（固定摘要）
+  bin/UPX-LICENSE      GPL-2.0-or-later 许可证与 COPYING
+  build.py             确定性 tar.gz
+  verify_package.py    条目、权限、摘要校验
+  tests/               11 项结构与补丁契约回归
+  README.md            适用范围、安装、回退、风险、许可
 ```
 
-## 构建与校验
+不含原厂 JAR、固件或派生二进制；`third-party/upx/` 源码树没有带入，只保留运行所需的解包器和许可证文本。
 
-```sh
-python3 -B plugins/favw-tencent-mycar-fix/build.py --output /tmp/mycar-build
-python3 -B plugins/favw-tencent-mycar-fix/verify_package.py /tmp/mycar-build/*.tar.gz
-python3 -B -m unittest discover -s plugins/favw-tencent-mycar-fix/tests -v
-```
+## 本地验证
+
+- `build.py` → `favw-tencent-mycar-fix-0.1.0.tar.gz`，SHA-256 `dbf6d903760fdb209cbecf9a21ec25f870e42a6737ee06f5d64add8f15290d4a`。
+- `verify_package.py`：12 个条目、权限、逐文件内容与摘要通过。
+- `unittest`：11 项通过（清单字段、POSIX 换行、补丁与摘要常量、`bin/upx` 固定摘要与 AArch64 ELF 头、两次构建字节一致、运行目录名）。
+- `sh -n` 与 `tools/test-plugin-release.py` 需要 POSIX shell / git，本地没跑，交给 CI。
+
+## 发布说明
+
+本 PR 先提交插件源码与 CI 接线。`catalog.tsv` 的目录行和 `plugin.json` 需要指向真实的首次发布包，只能在包生成后填写（与 #9 的处理一致），所以 CI 目前会报 `plugin is missing from catalog.tsv`。首次发布怎么生成由维护者决定，我这边随时可以按指定方式回填。
+
+## 验证范围
+
+| 项 | 结果 |
+| --- | --- |
+| 实车 | 一汽大众 ID.4 CROZZ，软件版本 3001.01：微信与官方 App 分别弹窗，整机重启后复测通过；恢复后链接与运行进程均指回原厂 |
+| 打包、权限、摘要、重复构建 | 通过（开发机） |
+| 其他固件、休眠、长期运行 | 未验证 |
+
+## 风险
+
+- 需要 root，启动与停止都会重启 `naviengine.service`，导航短暂不可用。
+- 修正版由原厂二进制派生，`payload/MXNavi` 仍属原权利人，不随包分发。
 
 ## 许可
 
-插件脚本与构建代码采用 [MIT 许可证](LICENSE)。`bin/upx` 为未经修改的 [UPX 5.3.1](https://github.com/upx/upx/releases/tag/v5.3.1) Linux ARM64 构建，SHA-256 `d07ae3136e54eb25c5681e78a3bc206d7858570338dec8e741149f983663b7de`，按 GPL-2.0-or-later 分发，许可证文本见 `bin/UPX-LICENSE` 与 `bin/UPX-COPYING`，源码见上游发布页。原厂导航组件及其派生补丁不随本插件分发。
+插件脚本与构建代码 MIT。`bin/upx` 为未修改的 UPX 5.3.1 Linux ARM64 构建，SHA-256 `d07ae3136e54eb25c5681e78a3bc206d7858570338dec8e741149f983663b7de`，GPL-2.0-or-later，许可证随包提供，源码见上游发布页。
