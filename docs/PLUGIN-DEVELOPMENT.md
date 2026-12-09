@@ -277,7 +277,7 @@ python3 -B plugins/nsport-studio/verify_package.py \
 新增插件至少接入：
 
 1. [`tools/plugin-release.py`](../tools/plugin-release.py) 中的运行清单读取位置、构建命令和适用 runner；共享工具不会自动识别任意新构建器。
-2. [工作流](../.github/workflows/auto-day-night.yml)中的插件测试、依赖准备、完整打包与制品核验；新增固件依赖也要接入输入校验。
+2. [工作流](../.github/workflows/plugin-release.yml)中的插件测试、依赖准备、完整打包与制品核验；新增固件依赖也要接入输入校验。
 3. 共享发布逻辑和相应回归，保证后续提升运行清单版本即可发布。
 4. README 的安装、配置、固件范围、验证记录和回退说明，以及作者与许可证。
 

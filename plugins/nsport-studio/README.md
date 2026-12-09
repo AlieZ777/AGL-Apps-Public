@@ -68,7 +68,7 @@ python3 -B -m unittest discover -s plugins/nsport-studio/tests -v
 
 源码包缺少历史 V8 的 `audio/sounds/v8_*.wav`。测试入口明确列出并排除对应六项历史测试，保留其余测试；不将历史日志当成本次结果。`source/test-results*` 为作者提供的历史记录。
 
-[Build and publish plugins](../../.github/workflows/auto-day-night.yml) 的 N-SPORT job 在 GitHub 托管 runner 执行 Go race/vet、管理器生命周期、Java 和 Web 模拟测试，并生成完整安装包供 Actions Artifacts 下载。三个插件的测试与构建成功后，发布 job 从源码准备版本包、发布 Release、推送固定包提交并更新商店目录，随后发布 V2 目录；后续提升根 `manifest.json` 的版本即可自动发布。
+[Build and publish plugins](../../.github/workflows/plugin-release.yml) 的 N-SPORT job 在 GitHub 托管 runner 执行 Go race/vet、管理器生命周期、Java 和 Web 模拟测试，并生成完整安装包供 Actions Artifacts 下载。全部插件的测试与构建成功后，发布 job 从源码准备版本包、发布 Release、推送固定包提交并更新商店目录，随后发布 V2 目录；后续提升根 `manifest.json` 的版本即可自动发布。
 
 工作流使用本仓库 `source/{2961,2995,3001}/` 的 Git LFS 固件输入，检出时自动下载；无需自托管 runner 或额外的固件路径变量。发布包和 Actions 构建附件均只包含运行包、校验文件及构建摘要记录，不包含依赖 JAR。任一固件缺失或摘要不匹配时均拒绝完整打包，不回退复用其他固件依赖。
 

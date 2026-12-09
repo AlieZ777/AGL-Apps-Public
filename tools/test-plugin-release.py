@@ -181,6 +181,36 @@ class CatalogCompletenessTest(unittest.TestCase):
             self.assertTrue(release.needs_hosted_firmware())
 
 
+class ConsoleReleaseTest(unittest.TestCase):
+    def test_console_build_uses_hosted_firmware_and_verifies_the_package(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / "plugins/bench-console"
+            directory.mkdir(parents=True)
+            inputs, jdk = root / "inputs", root / "jdk"
+            inputs.mkdir()
+            jdk.mkdir()
+            manifest = {"id": "bench-console", "version": "1.0.3", "supported_system_versions": ["3001"]}
+            descriptor = {"id": "bench-console", "version": "1.0.2", "type": "bettermeb"}
+            row = ["bench-console", "控制台", "界面增强", "1.0.2", "box", "终端", "支持3001"]
+            package = release.Package(row, directory / "plugin.json", descriptor, manifest)
+            with patch.dict(os.environ, {"AGL_FIRMWARE_ROOT": str(inputs), "JAVA_HOME": str(jdk)}), \
+                    patch.object(release, "run") as run:
+                archive = release.build(package, root / "output")
+            commands = [call.args for call in run.call_args_list]
+            self.assertEqual(commands[0][1:5], ("-B", "-m", "unittest", "discover"))
+            self.assertEqual(commands[1], ("sh", "-n", directory / "run.sh", directory / "cleanup.sh", directory / "hmi/load.sh"))
+            self.assertEqual(commands[2][1], directory / "build.py")
+            self.assertEqual(commands[2][commands[2].index("--inputs") + 1], inputs.resolve())
+            self.assertEqual(commands[2][commands[2].index("--jdk") + 1], jdk.resolve())
+            self.assertEqual(commands[3][1:], ("-B", directory / "verify_package.py", archive))
+            self.assertEqual(archive.name, "bench-console-1.0.3.tar.gz")
+            self.assertIn("bench-console", release.HOSTED_FIRMWARE_PLUGINS)
+            with patch.object(release, "catalog", return_value=([row], [package])), \
+                    patch.object(release, "git_has", return_value=False):
+                self.assertTrue(release.needs_hosted_firmware())
+
+
 class NSportStudioReleaseTest(unittest.TestCase):
     def test_source_manifest_and_multifirmware_inputs_build_on_hosted_runner(self):
         with tempfile.TemporaryDirectory() as temporary:

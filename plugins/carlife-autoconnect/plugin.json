@@ -1,0 +1,16 @@
+{
+  "manifestVersion": 2,
+  "apiVersion": 2,
+  "id": "carlife-autoconnect",
+  "version": "0.1.1",
+  "type": "bettermeb",
+  "author": {
+    "name": "jackyyc"
+  },
+  "supportedSystemVersions": [
+    "2995"
+  ],
+  "sha256": "4d834cf4fccdfbebabad3545140ba24290c7305cac0694663028308471fd35a9",
+  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/carlife-autoconnect-0.1.1.tar.gz?ref=cf6811bcdb2b1edb373fac0bcd04389fd3fa15ea",
+  "releaseAssetId": 853572496
+}

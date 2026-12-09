@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/xiabinbin1225-king/icas3-console",
+  "commit": "2547f7e7b1ddea632a93c3a893d31517a97e7f79",
+  "license": "MIT",
+  "author": "Kingman",
+  "imported_files": {
+    "src/bench/console/ConsoleAgent.java": "12030fd7e4ef06eb1f12d83d4f20f6affd200e63c9b716337570ad7567ff0c49",
+    "src/bench/console/ConsolePage.java": "7305fc74157673e4736bd8f8b9b4bdb6c200b832e53fa46298135a6e50cbd98b",
+    "src/bench/console/KeyReader.java": "c429dc21ab37da9ab39cddf10629b3c5104dba3f208118920f808ea7bcc33ee3",
+    "src/bench/console/Launcher.java": "103672b7210092f4bc8b883a05be8adf1bee0f7c0ae94db6c236a1b65e6c2f20"
+  },
+  "normalization": "CRLF converted to LF and trailing blank lines removed; Java logic unchanged"
+}

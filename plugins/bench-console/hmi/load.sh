@@ -24,7 +24,7 @@ done
 
 rm -f "$REPLY"
 "$JVM/bin/java" -cp "$JVM/lib/tools.jar:$DIR/launcher.jar" \
-    id6x.traffichmiv223.Launcher "$pid" "$OP" "$DIR/agent.jar" "$REPLY" \
+    bench.console.Launcher "$pid" "$OP" "$DIR/agent.jar" "$REPLY" \
     > "$ATTACH_LOG" 2>&1 &
 java_pid=$!
 

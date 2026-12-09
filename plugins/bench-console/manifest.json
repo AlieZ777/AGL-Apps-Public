@@ -6,13 +6,13 @@
     "name": "Kingman",
     "url": "https://github.com/Kingman"
   },
-  "version": "1.0.2",
+  "version": "1.0.3",
   "supported_system_versions": [
     "3001"
   ],
   "type": "daemon",
   "enabled": true,
-  "autostart": true,
+  "autostart": false,
   "entrypoint": "run.sh",
   "cleanup_entrypoint": "cleanup.sh",
   "priority": 40,

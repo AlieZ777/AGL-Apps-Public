@@ -19,7 +19,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS_BRANCH = "package-assets"
 ASSETS_REF = f"refs/remotes/origin/{ASSETS_BRANCH}"
-HOSTED_FIRMWARE_PLUGINS = {"auto-day-night", "drive-mode-memory", "ble-tpms", "nsport-studio", "carlife-fullscreen"}
+HOSTED_FIRMWARE_PLUGINS = {"auto-day-night", "drive-mode-memory", "ble-tpms", "nsport-studio", "carlife-fullscreen", "bench-console"}
 SELF_HOSTED_PLUGINS = {"carplay-fullscreen"}
 COMMIT = re.compile(r"[a-f0-9]{40}")
 
@@ -251,11 +251,13 @@ def build(package, output):
 
     args = {
         "http-gateway-patch": [],
-        "bench-console": [],
         "steering-key-enhance": [],
+        "ok-trip-reset": [],
+        "carlife-autoconnect": [],
     }
     if firmware:
         args.update({
+            "bench-console": ["--inputs", inputs, "--jdk", java],
             "auto-day-night": ["--inputs", inputs, "--jdk", java],
             "drive-mode-memory": ["--hmi-jar", hmi_2995],
             "ble-tpms": ["--hmi-jar", hmi_2995, "--osgi-jar", inputs / "2995/osgi.jar", "--jdk", java],
@@ -270,6 +272,9 @@ def build(package, output):
             raise ValueError("set JAVA8_HOME on the firmware runner to build carplay-fullscreen")
     if package.id not in args:
         raise ValueError(f"{package.id}: no release build command configured")
+    if package.id == "bench-console":
+        run(sys.executable, "-B", "-m", "unittest", "discover", "-s", directory / "tests", "-v")
+        run("sh", "-n", directory / "run.sh", directory / "cleanup.sh", directory / "hmi/load.sh")
     if package.id == "ble-tpms":
         run(sys.executable, "-B", "-m", "unittest", "discover", "-s", directory / "tests", "-v")
         run("sh", "-n", directory / "run.sh", directory / "cleanup.sh")
@@ -282,6 +287,14 @@ def build(package, output):
     if package.id == "carlife-fullscreen":
         run(sys.executable, "-B", "-m", "unittest", "discover", "-s", directory / "tests", "-v")
         run("sh", "-n", directory / "run.sh", directory / "cleanup.sh", directory / "lifecycle.sh")
+    if package.id == "carlife-autoconnect":
+        run(sys.executable, "-B", "-m", "unittest", "discover", "-s", directory / "tests", "-v")
+        for name in ("run.sh", "cleanup.sh", "bin/manager", "bin/watcher", "bin/process"):
+            run("sh", "-n", directory / name)
+    if package.id == "ok-trip-reset":
+        run("go", "test", "./...", cwd=directory)
+        for name in ("run.sh", "cleanup.sh"):
+            run("sh", "-n", directory / name)
     work = output / "build"
     run(sys.executable, directory / "build.py", *args[package.id], "--output", work)
     if package.id == "auto-day-night":
@@ -293,7 +306,7 @@ def build(package, output):
     if package.id == "ble-tpms":
         run(sys.executable, directory / "tools/verify_package.py", work / package.filename,
             "--report", work / "package-verification.json")
-    if package.id in {"carlife-fullscreen", "steering-key-enhance"}:
+    if package.id in {"carlife-fullscreen", "steering-key-enhance", "ok-trip-reset", "carlife-autoconnect", "bench-console"}:
         run(sys.executable, "-B", directory / "verify_package.py", work / package.filename)
     return work / package.filename
 

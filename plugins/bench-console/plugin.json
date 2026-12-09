@@ -10,7 +10,7 @@
   "supportedSystemVersions": [
     "3001"
   ],
-  "downloadUrl": "",
-  "sha256": "107a90e99a5e4abefb764ec8d14d89a6ce486a1cfc0382b11870fb000c01548e",
-  "releaseAssetId": 0
+  "downloadUrl": "https://api.github.com/repos/vw-id-headunit-lab/AGL-Apps-Public/contents/packages/bench-console-1.0.2.tar.gz?ref=1985449e10d95822b2dde609cfd81e5bc79a79ae",
+  "sha256": "01b23cfeb11f16dffa33e97e5c768bfbacb5fcc4bfe6004e3eaeb884bcb7980d",
+  "releaseAssetId": 853608170
 }
