@@ -1,5 +1,5 @@
 name: Build and publish plugins
-run-name: ${{ github.event_name == 'pull_request' && format('Test and build PR #{0}', github.event.pull_request.number) || 'Build and publish plugins' }}
+run-name: "${{ github.event_name == 'pull_request' && format('Test and build PR #{0}', github.event.pull_request.number) || 'Build and publish plugins' }}"
 
 on:
   push:
