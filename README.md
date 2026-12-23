@@ -51,3 +51,17 @@ python3 -B -m unittest discover -s plugins/nsport-studio/tests -v
 ```
 
 完整 N-SPORT Go 测试需 Linux。回退时发布新的目录快照，已安装插件按各自说明停止、卸载或安装相应版本。
+
+## 致谢
+
+感谢 [vw-id-headunit-lab](https://github.com/vw-id-headunit-lab) 及 AGL Apps 各插件的原作者、BetterMEB 开发者和参与测试的车友。本分支保留上游项目及各作者的独立署名，个人维护不代表上游官方。
+
+## 免责声明
+
+本仓库为上游项目的个人维护分支，插件属于第三方扩展，使用前核对车机固件、插件适配范围及上游说明。仅在车辆停稳时操作；安装、更新或卸载前备份必要数据并确认回退路径。发现异常应停止操作，不影响或绕过原厂安全限制。 使用者按实际情况评估风险并安全操作。
+
+## 赞赏
+
+若本分支的个人维护工作对你有帮助，欢迎支持 AlieZ777。各插件的原作者及赞赏说明以其各自页面为准。
+
+<img src="https://raw.githubusercontent.com/AlieZ777/fawvw-3001-tencentmycar-fix/main/images/buymecoffee.jpeg" alt="AlieZ777 赞赏码" width="320">
